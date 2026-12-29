@@ -441,3 +441,27 @@
   </script>
 </body>
 </html>
+{
+  id: 101,
+  title: "Lone Wolf 1v1 Showdown",
+  arena: "lone_wolf",
+  mode: "Free Fire · Lone Wolf",
+  prize: 180,
+  entry: 100,
+  date: "29 Dec 2026, 08:30 PM",
+  slots: 1,
+  max: 2,
+  secs: 2400
+},
+{
+  id: 102,
+  title: "Clash Squad 4v4 Scrim",
+  arena: "clash_squad",
+  mode: "Free Fire · Clash Squad",
+  prize: 400,
+  entry: 100,
+  date: "29 Dec 2026, 09:30 PM",
+  slots: 2,
+  max: 8,
+  secs: 5400
+}
