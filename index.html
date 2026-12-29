@@ -245,3 +245,190 @@
   <a class="btn" href="https://wa.me/923083489522?text=Deposit%20Request%20-%20IGN:%20%2C%20UID:%20%2C%20Amount:%20PKR%20%2C%20TxID:%20" target="_blank" rel="noopener">Deposit Request (WhatsApp)</a>
   <a class="btn btn-w" href="https://wa.me/923083489522?text=Withdraw%20Request%20-%20IGN:%20%2C%20UID:%20%2C%20JazzCash:%20%2C%20Coins:%20" target="_blank" rel="noopener">Withdraw Request (WhatsApp)</a>
 </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Battle Tournament - Misri Khan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #121212; color: #f5f5f5; margin: 0; padding: 14px; }
+    .card { max-width: 600px; margin: 0 auto; background: #1c1c1c; border-radius: 12px; padding: 16px; border: 1px solid #333; }
+    .hero { width: 100%; height: 185px; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 12px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    h3, h4 { margin: 0 0 8px; }
+    .meta { font-size: 13px; color: #e0e0e0; background: #262626; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+    .box { background: #252525; padding: 12px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #363636; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    input { width: 100%; padding: 9px; border-radius: 7px; border: 1px solid #444; background: #131313; color: #fff; margin-bottom: 8px; font-size: 13px; }
+    .btn { display: inline-block; text-decoration: none; text-align: center; padding: 10px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; border: none; cursor: pointer; width: 100%; margin-top: 6px; }
+    .btn-sm { padding: 6px 8px; font-size: 12px; width: auto; margin-top: 0; }
+    .btn-dep { background: #1e88e5; color: #fff; }
+    .btn-w { background: #2e7d32; color: #fff; }
+    .btn-join { background: #f4511e; color: #fff; }
+    .btn-admin { background: #fb8c00; color: #111; }
+    .btn-save { background: #00897b; color: #fff; }
+    .btn-del { background: #c62828; color: #fff; }
+    .player-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #171717; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #2f2f2f; flex-wrap: wrap; }
+    .badge { display: inline-block; background: #ffb300; color: #111; font-weight: bold; padding: 3px 8px; border-radius: 999px; font-size: 12px; }
+    .tag { display: inline-block; background: #ff9800; color: #111; font-weight: bold; font-size: 11px; padding: 3px 7px; border-radius: 5px; margin-bottom: 6px; }
+    .match img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; display: block; }
+    .match p { margin: 3px 0; font-size: 13px; color: #dcdcdc; }
+    .preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #111; border: 1px solid #3a3a3a; margin-top: 6px; display: none; }
+    .note { font-size: 12px; color: #bbb; margin-top: 6px; line-height: 1.45; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="hero" src="br48.jpg" alt="FF Battle Banner" />
+    <h1>FF Battle Tournament</h1>
+    <div class="meta">
+      Admin: Misri Khan | JazzCash: 0308-3489522 | Kill Rate: 30 PKR / Kill
+    </div>
+
+    <div class="box">
+      <h3>UID Coins Records</h3>
+      <div id="coinsList"></div>
+    </div>
+
+    <div class="box">
+      <h3>Player Payment, Photo &amp; Request</h3>
+      <div class="grid">
+        <input id="ign" type="text" placeholder="Player IGN (Name)" />
+        <input id="uid" type="text" placeholder="Player UID (Free Fire ID)" />
+      </div>
+      <div class="grid">
+        <input id="amount" type="number" placeholder="Amount / Coins" />
+        <input id="wallet" type="text" placeholder="Player JazzCash (For Withdraw)" />
+      </div>
+      <input id="txid" type="text" placeholder="JazzCash TxID (For Deposit)" />
+      <label class="note" for="proofPhoto">Payment Screenshot / Photo Select:</label>
+      <input id="proofPhoto" type="file" accept="image/*" onchange="previewPhoto(event)" />
+      <img id="photoPreview" class="preview" alt="Payment Proof Preview" />
+
+      <button class="btn btn-dep" type="button" onclick="sendWA('Deposit')">Deposit + Photo Info (WhatsApp)</button>
+      <button class="btn btn-w" type="button" onclick="sendWA('Withdraw')">Withdraw Request (WhatsApp)</button>
+      <button class="btn btn-join" type="button" onclick="sendWA('Join Tournament')">Join / Register (WhatsApp)</button>
+    </div>
+
+    <div class="box">
+      <h3>Admin UID Coin Panel</h3>
+      <div id="adminLock">
+        <input id="adminPin" type="password" placeholder="Admin PIN (Default: 1234)" />
+        <button class="btn btn-admin" type="button" onclick="unlockAdmin()">Unlock Coin Panel</button>
+      </div>
+      <div id="adminPanel" class="hidden">
+        <div class="grid">
+          <input id="targetUid" type="text" placeholder="Target UID" />
+          <input id="targetIgn" type="text" placeholder="Player Name / IGN" />
+        </div>
+        <input id="targetCoins" type="number" min="0" placeholder="Coins (0, 1, 2...)" />
+        <button class="btn btn-save" type="button" onclick="sendCoinsToUid()">Send / Set Coins to UID</button>
+        <div class="grid-3" style="margin-top: 10px;">
+          <button class="btn btn-save" type="button" onclick="downloadUpdatedHtml()">Download HTML</button>
+          <button class="btn btn-dep" type="button" onclick="copyUpdatedHtml()">Copy Code</button>
+          <button class="btn btn-del" type="button" onclick="clearAllPlayers()">Clear List</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box match">
+      <span class="tag">48 PLAYERS &bull; BR CUSTOM &bull; 30 PKR/KILL</span>
+      <img src="br48.jpg" alt="48 Players BR Custom" />
+      <h4>48 Players Full Lobby Custom</h4>
+      <p>Slots: 48 Bande | Time: 9:00 PM | Entry: 100 PKR | Prize: 2500 PKR | Per Kill: 30 PKR</p>
+      <a class="btn btn-join" href="https://wa.me/923083489522?text=Join%2048%20BR%20Custom" target="_blank" rel="noopener">Join 48 Lobby</a>
+    </div>
+    <div class="box match"><img src="cs1.jpg" alt="CS 1" /><h4>CS Rank Squad 1</h4><a class="btn btn-join" href="https://wa.me/923083489522?text=Join%20CS%201" target="_blank" rel="noopener">Join CS 1</a></div>
+    <div class="box match"><img src="cs2.jpg" alt="CS 2" /><h4>CS Rank Squad 2</h4><a class="btn btn-join" href="https://wa.me/923083489522?text=Join%20CS%202" target="_blank" rel="noopener">Join CS 2</a></div>
+    <div class="box match"><img src="br1.jpg" alt="BR 1" /><h4>BR Rank Match 1</h4><a class="btn btn-join" href="https://wa.me/923083489522?text=Join%20BR%201" target="_blank" rel="noopener">Join BR 1</a></div>
+    <div class="box match"><img src="br2.jpg" alt="BR 2" /><h4>BR Rank Match 2</h4><a class="btn btn-join" href="https://wa.me/923083489522?text=Join%20BR%202" target="_blank" rel="noopener">Join BR 2</a></div>
+    <div class="box match"><img src="lw1.jpg" alt="LW 1" /><h4>Lone Wolf Match 1</h4><a class="btn btn-join" href="https://wa.me/923083489522?text=Join%20LW%201" target="_blank" rel="noopener">Join LW 1</a></div>
+    <div class="box match"><img src="lw2.jpg" alt="LW 2" /><h4>Lone Wolf Match 2</h4><a class="btn btn-join" href="https://wa.me/923083489522?text=Join%20LW%202" target="_blank" rel="noopener">Join LW 2</a></div>
+  </div>
+
+  <script id="initial-players-data" type="application/json">[]</script>
+  <script>
+    const ADMIN_PIN = "1234";
+    const STORAGE_KEY = "ff_battle_uid_coins_v2";
+    let isAdminUnlocked = false;
+    let selectedPhotoName = "";
+    let players = JSON.parse(localStorage.getItem(STORAGE_KEY) || document.getElementById("initial-players-data").textContent);
+
+    function savePlayers() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+      renderPlayers();
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    }
+    function renderPlayers() {
+      const list = document.getElementById("coinsList");
+      if (!players.length) {
+        list.innerHTML = "<div class='note'>Abhi koi UID record nahi hai. Admin Panel se UID aur coins set karein.</div>";
+        return;
+      }
+      list.innerHTML = players.map((p, i) => `
+        <div class="player-row">
+          <div><b>UID: ${escapeHtml(p.uid)}</b> (${escapeHtml(p.ign || "Player")})<br/><span class="badge">${p.coins} Coins</span></div>
+          ${isAdminUnlocked ? `<div>
+            <button class="btn btn-sm btn-save" onclick="adjustCoins(${i},1)">+1</button>
+            <button class="btn btn-sm btn-w" onclick="adjustCoins(${i},-1)">-1</button>
+            <button class="btn btn-sm btn-del" onclick="removePlayer(${i})">X</button>
+          </div>` : ""}
+        </div>
+      `).join("");
+    }
+    function unlockAdmin() {
+      if (document.getElementById("adminPin").value.trim() === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        document.getElementById("adminLock").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        renderPlayers();
+      } else alert("Galat PIN! Default: 1234");
+    }
+    function sendCoinsToUid() {
+      const uid = document.getElementById("targetUid").value.trim();
+      const ign = document.getElementById("targetIgn").value.trim() || "Player";
+      const coins = parseInt(document.getElementById("targetCoins").value, 10);
+      if (!uid || isNaN(coins) || coins < 0) return alert("UID aur coins sahi likhein.");
+      const ex = players.find(p => p.uid === uid);
+      if (ex) { ex.ign = ign; ex.coins = coins; } else players.push({ uid, ign, coins });
+      savePlayers();
+    }
+    function adjustCoins(i, d) { players[i].coins = Math.max(0, (players[i].coins || 0) + d); savePlayers(); }
+    function removePlayer(i) { players.splice(i, 1); savePlayers(); }
+    function clearAllPlayers() { players = []; savePlayers(); }
+    function previewPhoto(e) {
+      const f = e.target.files && e.target.files[0];
+      const img = document.getElementById("photoPreview");
+      if (!f) { selectedPhotoName = ""; img.style.display = "none"; return; }
+      selectedPhotoName = f.name;
+      const r = new FileReader();
+      r.onload = ev => { img.src = ev.target.result; img.style.display = "block"; };
+      r.readAsDataURL(f);
+    }
+    function buildExportHtml() {
+      return "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace(
+        /<script id="initial-players-data" type="application\/json">[\s\S]*?<\/script>/,
+        '<script id="initial-players-data" type="application/json">' + JSON.stringify(players) + '<\/script>'
+      );
+    }
+    function downloadUpdatedHtml() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([buildExportHtml()], { type: "text/html" }));
+      a.download = "index.html";
+      a.click();
+    }
+    function copyUpdatedHtml() { navigator.clipboard.writeText(buildExportHtml()); alert("Copy ho gaya!"); }
+    function sendWA(type) {
+      const msg = `${type} | IGN: ${ign.value || "-"} | UID: ${uid.value || "-"} | Amount: ${amount.value || "-"} | JazzCash: ${wallet.value || "-"} | TxID: ${txid.value || "-"} | Photo: ${selectedPhotoName || "attach in chat"}`;
+      window.open("https://wa.me/923083489522?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    }
+    renderPlayers();
+  </script>
+</body>
+</html>
