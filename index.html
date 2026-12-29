@@ -672,3 +672,43 @@
   </script>
 </body>
 </html>
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const supabase = createClient("YOUR_SUPABASE_URL", "YOUR_SUPABASE_ANON_KEY");
+
+  export async function signIn(email, password) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data.user;
+  }
+
+  export async function loadMyProfile() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("username, level, role, gc_balance")
+      .eq("id", user.id)
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  export async function loadMatches() {
+    const { data, error } = await supabase
+      .from("matches")
+      .select("*")
+      .order("starts_at", { ascending: true });
+    if (error) throw error;
+    return data;
+  }
+
+  export async function joinMatch(matchId, ingameUid) {
+    const { error } = await supabase.rpc("join_match", {
+      p_match_id: matchId,
+      p_uid_ingame: ingameUid
+    });
+    if (error) throw error;
+  }
+</script>
