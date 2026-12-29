@@ -432,3 +432,66 @@
   </script>
 </body>
 </html>
+<div class="box">
+  <h3>UID Coins Board</h3>
+  <div id="topCoinBoard"></div>
+  <div id="topCoinControls" style="margin-top:10px;">
+    <input id="quickUid" type="text" placeholder="UID (e.g. 7630756403)" />
+    <input id="quickIgn" type="text" placeholder="Name / IGN (e.g. EWCGAMERZ)" />
+    <input id="quickCoins" type="number" min="0" placeholder="Coins (0, 4, 5, 100...)" />
+    <button class="btn btn-save" type="button" onclick="setTopCoins()">Set / Add Coins</button>
+    <button class="btn btn-dep" type="button" onclick="copyBoardJson()">Copy JSON (For GitHub)</button>
+  </div>
+</div>
+
+<script id="board-coins-data" type="application/json">
+[
+  {"uid":"7630756403","ign":"EWCGAMERZ","coins":0},
+  {"uid":"100000001","ign":"Player A","coins":4},
+  {"uid":"100000002","ign":"Player B","coins":5}
+]
+</script>
+
+<script>
+  const BOARD_KEY = "ff_top_coins_v1";
+  let boardData = JSON.parse(localStorage.getItem(BOARD_KEY) || document.getElementById("board-coins-data").textContent);
+
+  function renderTopBoard() {
+    const el = document.getElementById("topCoinBoard");
+    el.innerHTML = boardData.map((p, i) => `
+      <div class="player-row">
+        <div><b>${p.ign}</b> (UID: ${p.uid})</div>
+        <div>
+          <span class="badge">${p.coins} Coins</span>
+          <button class="btn btn-sm btn-save" type="button" onclick="stepCoin(${i},1)">+1</button>
+          <button class="btn btn-sm btn-w" type="button" onclick="stepCoin(${i},-1)">-1</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function setTopCoins() {
+    const uid = document.getElementById("quickUid").value.trim();
+    const ign = document.getElementById("quickIgn").value.trim() || "Player";
+    const coins = Math.max(0, parseInt(document.getElementById("quickCoins").value, 10) || 0);
+    if (!uid) return alert("UID likhein.");
+    const found = boardData.find(x => x.uid === uid);
+    if (found) { found.ign = ign; found.coins = coins; }
+    else boardData.push({ uid, ign, coins });
+    localStorage.setItem(BOARD_KEY, JSON.stringify(boardData));
+    renderTopBoard();
+  }
+
+  function stepCoin(i, d) {
+    boardData[i].coins = Math.max(0, (boardData[i].coins || 0) + d);
+    localStorage.setItem(BOARD_KEY, JSON.stringify(boardData));
+    renderTopBoard();
+  }
+
+  function copyBoardJson() {
+    navigator.clipboard.writeText(JSON.stringify(boardData, null, 2));
+    alert("JSON copy ho gaya! GitHub par board-coins-data ke andar paste karein.");
+  }
+
+  renderTopBoard();
+</script>
