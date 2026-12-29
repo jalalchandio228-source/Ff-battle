@@ -1,0 +1,8 @@
+{
+  "name": "FF Battle Tournament",
+  "short_name": "FF Battle",
+  "start_url": "/Ff-battle/",
+  "display": "standalone",
+  "background_color": "#141414",
+  "theme_color": "#e53935"
+}
