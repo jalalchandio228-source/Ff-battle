@@ -904,3 +904,688 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Battle Arena</title>
+  <style>
+    :root {
+      --bg: #0f1018;
+      --card: #1a1b2b;
+      --accent: #7c4dff;
+      --accent-2: #5e35b1;
+      --text: #f4f5ff;
+      --muted: #a6a8c3;
+      --ok: #1b5e20;
+      --ok-border: #2e7d32;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: #141522; border-bottom: 1px solid #2a2c44;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .coins { background: #262842; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+    main { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .banner {
+      background: linear-gradient(135deg, #c65102, #6a1b9a);
+      border-radius: 14px; padding: 16px; position: relative; overflow: hidden;
+    }
+    .rules {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(20, 12, 18, 0.88); border-left: 4px solid #e53935;
+      padding: 8px 10px; border-radius: 6px; font-size: 11px; line-height: 1.45;
+    }
+    .banner h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; max-width: 62%; }
+    .card {
+      background: var(--card); border: 1px solid #2d2f4a;
+      border-radius: 16px; padding: 16px; margin-top: 14px;
+    }
+    .match-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .badge {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); display: grid; place-items: center; font-size: 13px;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; text-align: center; margin: 16px 0 10px;
+    }
+    .stats small { color: var(--muted); display: block; font-size: 11px; }
+    .stats strong { font-size: 14px; margin-top: 3px; display: block; }
+    .green { color: #4caf50; }
+    .gold { color: #ffca28; }
+    .slots { font-weight: 700; font-size: 14px; margin: 8px 0 14px; }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px 14px;
+      font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-light { background: #ffffff; color: #161724; }
+    .btn-primary { background: var(--accent); color: #fff; margin-top: 10px; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .room-box {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      text-align: center; font-weight: 700; font-size: 14px;
+    }
+    .room-locked { background: #261b24; border: 1px solid #6d3b47; color: #f8bbd0; }
+    .room-open { background: var(--ok); border: 1px solid var(--ok-border); color: #e8f5e9; }
+    .msg { margin-top: 10px; font-size: 13px; color: #ffd54f; min-height: 18px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2b2d47; font-size: 14px; }
+    .row:last-child { border-bottom: 0; }
+    input, button.small {
+      border-radius: 10px; border: 1px solid #3b3e61;
+      background: #121320; color: var(--text); padding: 9px 12px; font-size: 13px;
+    }
+    button.small { background: var(--accent-2); border: 0; font-weight: 700; cursor: pointer; }
+    .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #141522; border-top: 1px solid #2a2c44;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0;
+    }
+    nav button {
+      background: none; border: 0; color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 0;
+    }
+    nav button.active { color: #b388ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong id="headerUser">FF BATTLE</strong></div>
+    <div class="coins" id="headerCoins">Coins: 50</div>
+  </header>
+
+  <main>
+    <section id="tab-home" class="panel active">
+      <div class="banner">
+        <div class="rules">
+          <strong>RULES</strong><br />
+          | AWM NOT ALLOWED<br />
+          | TEAMUP NOT ALLOWED<br />
+          | NO UNREGISTERED PLAYER<br />
+          | HACK / PANEL NOT ALLOWED
+        </div>
+        <h1>SOLO FULL MAP TOURNAMENT</h1>
+      </div>
+
+      <div class="card">
+        <div class="match-head">
+          <div class="badge">SP</div>
+          <div>LONE WOLF PRO 1V1 ⚡</div>
+        </div>
+
+        <div class="stats">
+          <div><small>ENTRY FEE</small><strong class="green">15 Coins</strong></div>
+          <div><small>PRIZE POOL</small><strong class="gold">26 Coins</strong></div>
+          <div><small>PER KILL</small><strong>0 Coins</strong></div>
+          <div><small>TIME</small><strong id="matchStatus">Waiting</strong></div>
+          <div><small>TYPE</small><strong>1V1</strong></div>
+          <div><small>MAP</small><strong>IRON CAGE</strong></div>
+        </div>
+
+        <div class="slots" id="slotsText">Slots: 0/2</div>
+
+        <button class="btn btn-light" id="roomToggleBtn" onclick="toggleRoomBox()">🔑 ROOM ID &amp; PASS</button>
+        <div class="room-box room-locked" id="roomBox" style="display:none;">Locked — पहले Match Join करें</div>
+
+        <button class="btn btn-primary" id="joinBtn" onclick="joinMatch()">JOIN MATCH (15 Coins)</button>
+        <div class="msg" id="statusMsg"></div>
+      </div>
+    </section>
+
+    <section id="tab-wallet" class="panel">
+      <div class="card">
+        <h3>Wallet</h3>
+        <div class="row"><span>Balance</span><strong id="walletCoins">50 Coins</strong></div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <input type="number" id="depositAmt" placeholder="Coins डालें" min="10" value="30" style="flex:1;" />
+          <button class="small" onclick="addCoins()">Deposit</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-ranking" class="panel">
+      <div class="card">
+        <h3>Ranking</h3>
+        <div class="row"><span>1. SardarPro</span><strong>120 pts</strong></div>
+        <div class="row"><span>2. LarkanaKing</span><strong>95 pts</strong></div>
+        <div class="row"><span id="rankUserLabel">3. Player (Joined: No)</span><strong id="rankPts">40 pts</strong></div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="panel">
+      <div class="card">
+        <h3>Profile &amp; Google / UID Login</h3>
+        <div class="row"><span>Account</span><strong id="profileAccount">Not Signed In</strong></div>
+        <div class="row"><span>Match Status</span><strong id="profileJoined">Not Joined</strong></div>
+
+        <div class="stack">
+          <input type="email" id="googleEmail" placeholder="Google Email (उदा. name@gmail.com)" />
+          <input type="text" id="ffUid" placeholder="Free Fire UID / IGN" />
+          <button class="small" onclick="googleSignIn()">Google Account से जोड़ें</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <input type="password" id="adminCode" placeholder="Admin code (ADMIN123)" style="flex:1;" />
+          <button class="small" onclick="toggleAdmin()">Admin</button>
+        </div>
+        <div class="msg" id="adminMsg"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-tab="home" onclick="switchTab('home', this)">Home</button>
+    <button data-tab="wallet" onclick="switchTab('wallet', this)">Wallet</button>
+    <button data-tab="ranking" onclick="switchTab('ranking', this)">Ranking</button>
+    <button data-tab="profile" onclick="switchTab('profile', this)">Profile</button>
+  </nav>
+
+  <script>
+    const ENTRY_FEE = 15;
+    const ROOM_DATA = { id: "9034112", pass: "7788" };
+
+    const state = {
+      coins: 50,
+      slots: 0,
+      maxSlots: 2,
+      joined: false,
+      isAdmin: false,
+      roomVisible: false,
+      email: "",
+      uid: ""
+    };
+
+    function render() {
+      const label = state.uid || state.email || "FF BATTLE";
+      document.getElementById("headerUser").textContent = label;
+      document.getElementById("headerCoins").textContent = `Coins: ${state.coins}`;
+      document.getElementById("walletCoins").textContent = `${state.coins} Coins`;
+      document.getElementById("slotsText").textContent = `Slots: ${state.slots}/${state.maxSlots}`;
+      document.getElementById("matchStatus").textContent = state.slots >= state.maxSlots ? "Started" : "Waiting";
+      document.getElementById("profileAccount").textContent = state.email ? `${state.email}${state.uid ? " (" + state.uid + ")" : ""}` : "Not Signed In";
+      document.getElementById("profileJoined").textContent = state.joined ? "Joined" : "Not Joined";
+      document.getElementById("rankUserLabel").textContent = `3. ${state.uid || "You"} (Joined: ${state.joined ? "Yes" : "No"})`;
+
+      const joinBtn = document.getElementById("joinBtn");
+      if (state.joined) {
+        joinBtn.textContent = "JOINED (15 Coins Paid)";
+        joinBtn.disabled = true;
+      } else if (state.slots >= state.maxSlots) {
+        joinBtn.textContent = "MATCH FULL";
+        joinBtn.disabled = true;
+      } else {
+        joinBtn.textContent = `JOIN MATCH (${ENTRY_FEE} Coins)`;
+        joinBtn.disabled = false;
+      }
+
+      const roomBox = document.getElementById("roomBox");
+      roomBox.style.display = state.roomVisible ? "block" : "none";
+
+      if (state.joined || state.isAdmin) {
+        roomBox.className = "room-box room-open";
+        roomBox.textContent = `Room ID: ${ROOM_DATA.id} | Pass: ${ROOM_DATA.pass}`;
+      } else {
+        roomBox.className = "room-box room-locked";
+        roomBox.textContent = "Locked — पहले Match Join करें, तभी Room ID & Pass दिखेगा";
+      }
+    }
+
+    function googleSignIn() {
+      const email = document.getElementById("googleEmail").value.trim();
+      const uid = document.getElementById("ffUid").value.trim();
+      const msg = document.getElementById("adminMsg");
+      if (!email) {
+        msg.textContent = "पहले Google Email डालें।";
+        return;
+      }
+      state.email = email;
+      state.uid = uid;
+      msg.textContent = "Account सेव हो गया।";
+      render();
+    }
+
+    function toggleRoomBox() {
+      state.roomVisible = !state.roomVisible;
+      render();
+    }
+
+    function joinMatch() {
+      const msg = document.getElementById("statusMsg");
+      if (state.joined) return;
+      if (state.slots >= state.maxSlots) {
+        msg.textContent = "Slots full हो चुके हैं।";
+        return;
+      }
+      if (state.coins < ENTRY_FEE) {
+        msg.textContent = "Wallet में coins कम हैं।";
+        return;
+      }
+      state.coins -= ENTRY_FEE;
+      state.slots += 1;
+      state.joined = true;
+      state.roomVisible = true;
+      msg.textContent = "Match join हो गया! अब Room ID & Pass दिख रहा है।";
+      render();
+    }
+
+    function addCoins() {
+      const amt = parseInt(document.getElementById("depositAmt").value, 10);
+      if (!amt || amt <= 0) return;
+      state.coins += amt;
+      render();
+    }
+
+    function toggleAdmin() {
+      const code = document.getElementById("adminCode").value.trim();
+      const msg = document.getElementById("adminMsg");
+      state.isAdmin = code === "ADMIN123";
+      msg.textContent = state.isAdmin ? "Admin verified: Room ID & Pass visible." : "Invalid admin code.";
+      render();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Battle Arena</title>
+  <style>
+    :root {
+      --bg: #0f1018;
+      --card: #1a1b2b;
+      --accent: #7c4dff;
+      --accent-2: #5e35b1;
+      --text: #f4f5ff;
+      --muted: #a6a8c3;
+      --ok: #1b5e20;
+      --ok-border: #2e7d32;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: #141522; border-bottom: 1px solid #2a2c44;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .coins {
+      background: #2b2346; border: 1px solid #7c4dff; color: #ffca28;
+      padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 14px;
+    }
+    main { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .banner {
+      background: linear-gradient(135deg, #c65102, #6a1b9a);
+      border-radius: 14px; padding: 16px; position: relative; overflow: hidden;
+    }
+    .rules {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(20, 12, 18, 0.9); border-left: 4px solid #e53935;
+      padding: 8px 10px; border-radius: 6px; font-size: 11px; line-height: 1.45;
+    }
+    .banner h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; max-width: 60%; }
+    .card {
+      background: var(--card); border: 1px solid #2d2f4a;
+      border-radius: 16px; padding: 16px; margin-top: 14px;
+    }
+    .match-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .badge {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--accent); display: grid; place-items: center; font-size: 13px;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; text-align: center; margin: 16px 0 10px;
+    }
+    .stats small { color: var(--muted); display: block; font-size: 11px; }
+    .stats strong { font-size: 14px; margin-top: 3px; display: block; }
+    .green { color: #4caf50; }
+    .gold { color: #ffca28; }
+    .slots { font-weight: 700; font-size: 14px; margin: 8px 0 14px; }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px 14px;
+      font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .btn-light { background: #ffffff; color: #161724; }
+    .btn-primary { background: var(--accent); color: #fff; margin-top: 10px; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .room-box {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      text-align: center; font-weight: 700; font-size: 14px;
+    }
+    .room-locked { background: #261b24; border: 1px solid #6d3b47; color: #f8bbd0; }
+    .room-open { background: var(--ok); border: 1px solid var(--ok-border); color: #e8f5e9; }
+    .msg { margin-top: 10px; font-size: 13px; color: #ffd54f; min-height: 18px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2b2d47; font-size: 14px; }
+    .row:last-child { border-bottom: 0; }
+    .wallet-big {
+      background: #121320; border: 1px solid #35385c; border-radius: 14px;
+      padding: 16px; text-align: center; margin: 10px 0 14px;
+    }
+    .wallet-big strong { font-size: 28px; color: #ffca28; display: block; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .quick-btn {
+      background: #252742; color: #fff; border: 1px solid #484c7a;
+      border-radius: 10px; padding: 10px 6px; font-weight: 800; cursor: pointer;
+    }
+    input, button.small {
+      border-radius: 10px; border: 1px solid #3b3e61;
+      background: #121320; color: var(--text); padding: 10px 12px; font-size: 13px;
+    }
+    button.small { background: var(--accent-2); border: 0; font-weight: 700; cursor: pointer; }
+    .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .jc-box {
+      background: #1f172b; border: 1px solid #7c4dff; border-radius: 12px;
+      padding: 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px;
+    }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #141522; border-top: 1px solid #2a2c44;
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0;
+    }
+    nav button {
+      background: none; border: 0; color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 0;
+    }
+    nav button.active { color: #b388ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong id="headerUser">FF BATTLE</strong></div>
+    <div class="coins" id="headerCoins">50 Coins</div>
+  </header>
+
+  <main>
+    <section id="tab-home" class="panel active">
+      <div class="banner">
+        <div class="rules">
+          <strong>RULES</strong><br />
+          | AWM NOT ALLOWED<br />
+          | TEAMUP NOT ALLOWED<br />
+          | NO UNREGISTERED PLAYER<br />
+          | HACK / PANEL NOT ALLOWED
+        </div>
+        <h1>SOLO FULL MAP TOURNAMENT</h1>
+      </div>
+
+      <div class="card">
+        <div class="match-head">
+          <div class="badge">SP</div>
+          <div>LONE WOLF PRO 1V1 ⚡</div>
+        </div>
+
+        <div class="stats">
+          <div><small>ENTRY FEE</small><strong class="green">15 Coins</strong></div>
+          <div><small>PRIZE POOL</small><strong class="gold">26 Coins</strong></div>
+          <div><small>PER KILL</small><strong>0 Coins</strong></div>
+          <div><small>TIME</small><strong id="matchStatus">Waiting</strong></div>
+          <div><small>TYPE</small><strong>1V1</strong></div>
+          <div><small>MAP</small><strong>IRON CAGE</strong></div>
+        </div>
+
+        <div class="slots" id="slotsText">Slots: 0/2</div>
+
+        <button class="btn btn-light" id="roomToggleBtn" onclick="toggleRoomBox()">🔑 ROOM ID &amp; PASS</button>
+        <div class="room-box room-locked" id="roomBox" style="display:none;">Locked — पहले Match Join करें</div>
+
+        <button class="btn btn-primary" id="joinBtn" onclick="joinMatch()">JOIN MATCH (15 Coins)</button>
+        <div class="msg" id="statusMsg"></div>
+      </div>
+    </section>
+
+    <section id="tab-wallet" class="panel">
+      <div class="card">
+        <h3>Wallet &amp; Add Coins</h3>
+        <div class="wallet-big">
+          <small style="color:var(--muted);">मौजूदा बैलेंस</small>
+          <strong id="walletCoins">50 Coins</strong>
+        </div>
+
+        <div class="jc-box">
+          <strong>JazzCash Deposit:</strong> 0308-3489522<br />
+          पेमेंट के बाद नीचे कॉइन डालें या Quick Add बटन दबाएं।
+        </div>
+
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="addCoins(15)">+15</button>
+          <button class="quick-btn" onclick="addCoins(30)">+30</button>
+          <button class="quick-btn" onclick="addCoins(50)">+50</button>
+          <button class="quick-btn" onclick="addCoins(100)">+100</button>
+        </div>
+
+        <div class="stack">
+          <input type="number" id="depositAmt" placeholder="Coins डालें (उदा. 30)" min="1" value="30" />
+          <input type="text" id="txIdInput" placeholder="JazzCash TxID / Note (optional)" />
+          <button class="small" onclick="addCoinsFromInput()">Add Coins</button>
+        </div>
+
+        <div class="msg" id="walletMsg"></div>
+        <div id="txHistory" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-ranking" class="panel">
+      <div class="card">
+        <h3>Ranking</h3>
+        <div class="row"><span>1. SardarPro</span><strong>120 pts</strong></div>
+        <div class="row"><span>2. LarkanaKing</span><strong>95 pts</strong></div>
+        <div class="row"><span id="rankUserLabel">3. Player (Joined: No)</span><strong id="rankPts">40 pts</strong></div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="panel">
+      <div class="card">
+        <h3>Profile &amp; Google / UID Login</h3>
+        <div class="row"><span>Account</span><strong id="profileAccount">Not Signed In</strong></div>
+        <div class="row"><span>Match Status</span><strong id="profileJoined">Not Joined</strong></div>
+
+        <div class="stack">
+          <input type="email" id="googleEmail" placeholder="Google Email (उदा. name@gmail.com)" />
+          <input type="text" id="ffUid" placeholder="Free Fire UID / IGN" />
+          <button class="small" onclick="googleSignIn()">Google Account से जोड़ें</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <input type="password" id="adminCode" placeholder="Admin code (ADMIN123)" style="flex:1;" />
+          <button class="small" onclick="toggleAdmin()">Admin</button>
+        </div>
+        <button class="btn btn-light" style="margin-top:12px; padding:10px; font-size:13px;" onclick="resetDemo()">Reset Demo Data</button>
+        <div class="msg" id="adminMsg"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-tab="home" onclick="switchTab('home', this)">Home</button>
+    <button data-tab="wallet" onclick="switchTab('wallet', this)">Wallet</button>
+    <button data-tab="ranking" onclick="switchTab('ranking', this)">Ranking</button>
+    <button data-tab="profile" onclick="switchTab('profile', this)">Profile</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "ff_battle_state_v1";
+    const ENTRY_FEE = 15;
+    const ROOM_DATA = { id: "9034112", pass: "7788" };
+
+    const defaultState = {
+      coins: 50,
+      slots: 0,
+      maxSlots: 2,
+      joined: false,
+      isAdmin: false,
+      roomVisible: false,
+      email: "",
+      uid: "",
+      history: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function render() {
+      const label = state.uid || state.email || "FF BATTLE";
+      document.getElementById("headerUser").textContent = label;
+      document.getElementById("headerCoins").textContent = `${state.coins} Coins`;
+      document.getElementById("walletCoins").textContent = `${state.coins} Coins`;
+      document.getElementById("slotsText").textContent = `Slots: ${state.slots}/${state.maxSlots}`;
+      document.getElementById("matchStatus").textContent = state.slots >= state.maxSlots ? "Started" : "Waiting";
+      document.getElementById("profileAccount").textContent = state.email
+        ? `${state.email}${state.uid ? " (" + state.uid + ")" : ""}`
+        : "Not Signed In";
+      document.getElementById("profileJoined").textContent = state.joined ? "Joined" : "Not Joined";
+      document.getElementById("rankUserLabel").textContent = `3. ${state.uid || "You"} (Joined: ${state.joined ? "Yes" : "No"})`;
+
+      const joinBtn = document.getElementById("joinBtn");
+      if (state.joined) {
+        joinBtn.textContent = "JOINED (15 Coins Paid)";
+        joinBtn.disabled = true;
+      } else if (state.slots >= state.maxSlots) {
+        joinBtn.textContent = "MATCH FULL";
+        joinBtn.disabled = true;
+      } else {
+        joinBtn.textContent = `JOIN MATCH (${ENTRY_FEE} Coins)`;
+        joinBtn.disabled = false;
+      }
+
+      const roomBox = document.getElementById("roomBox");
+      roomBox.style.display = state.roomVisible ? "block" : "none";
+
+      if (state.joined || state.isAdmin) {
+        roomBox.className = "room-box room-open";
+        roomBox.textContent = `Room ID: ${ROOM_DATA.id} | Pass: ${ROOM_DATA.pass}`;
+      } else {
+        roomBox.className = "room-box room-locked";
+        roomBox.textContent = "Locked — पहले Match Join करें, तभी Room ID & Pass दिखेगा";
+      }
+
+      const histEl = document.getElementById("txHistory");
+      if (!state.history.length) {
+        histEl.innerHTML = '<div style="color:var(--muted); font-size:12px;">अभी कोई ट्रांज़ैक्शन नहीं है।</div>';
+      } else {
+        histEl.innerHTML = state.history
+          .slice(0, 5)
+          .map(item => `<div class="row"><span>${item.label}</span><strong class="green">${item.delta}</strong></div>`)
+          .join("");
+      }
+
+      saveState();
+    }
+
+    function addCoins(amt, note = "Quick Add") {
+      const n = Number(amt);
+      const msg = document.getElementById("walletMsg");
+      if (!Number.isFinite(n) || n <= 0) {
+        msg.textContent = "सही Coins की संख्या डालें।";
+        return;
+      }
+      state.coins += Math.floor(n);
+      state.history.unshift({ label: note, delta: `+${Math.floor(n)} Coins` });
+      msg.textContent = `${Math.floor(n)} Coins ऐड हो गए! अब बैलेंस ${state.coins} Coins है।`;
+      render();
+    }
+
+    function addCoinsFromInput() {
+      const amt = document.getElementById("depositAmt").value;
+      const tx = document.getElementById("txIdInput").value.trim() || "JazzCash Deposit";
+      addCoins(amt, tx);
+      document.getElementById("txIdInput").value = "";
+    }
+
+    function googleSignIn() {
+      const email = document.getElementById("googleEmail").value.trim();
+      const uid = document.getElementById("ffUid").value.trim();
+      const msg = document.getElementById("adminMsg");
+      if (!email) {
+        msg.textContent = "पहले Google Email डालें।";
+        return;
+      }
+      state.email = email;
+      state.uid = uid;
+      msg.textContent = "Account सेव हो गया।";
+      render();
+    }
+
+    function toggleRoomBox() {
+      state.roomVisible = !state.roomVisible;
+      render();
+    }
+
+    function joinMatch() {
+      const msg = document.getElementById("statusMsg");
+      if (state.joined) return;
+      if (state.slots >= state.maxSlots) {
+        msg.textContent = "Slots full हो चुके हैं।";
+        return;
+      }
+      if (state.coins < ENTRY_FEE) {
+        msg.textContent = "Wallet में coins कम हैं। Wallet टैब में जाकर Add Coins दबाएं।";
+        return;
+      }
+      state.coins -= ENTRY_FEE;
+      state.slots += 1;
+      state.joined = true;
+      state.roomVisible = true;
+      state.history.unshift({ label: "Match Entry", delta: `-${ENTRY_FEE} Coins` });
+      msg.textContent = "Match join हो गया! अब Room ID & Pass दिख रहा है।";
+      render();
+    }
+
+    function toggleAdmin() {
+      const code = document.getElementById("adminCode").value.trim();
+      const msg = document.getElementById("adminMsg");
+      state.isAdmin = code === "ADMIN123";
+      msg.textContent = state.isAdmin ? "Admin verified: Room ID & Pass visible." : "Invalid admin code.";
+      render();
+    }
+
+    function resetDemo() {
+      state = { ...defaultState };
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("adminMsg").textContent = "Demo data reset हो गया।";
+      render();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    render();
+  </script>
+</body>
+</html>
