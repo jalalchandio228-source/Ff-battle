@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrim PK - FREE FIRE MAX</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 0 88px;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #06070a; color: #f4f6f9;
+    }
+    .app { max-width: 460px; margin: 0 auto; padding: 14px; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .back-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #171b24; border: 1px solid #2b3242;
+      color: #fff; font-size: 16px; cursor: pointer;
+    }
+    .top-title { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; }
+    .gc-chip {
+      background: #161922; border: 1px solid #a855f7;
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 800; color: #e9d5ff;
+    }
+    .grid-9 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .mode-tile { cursor: pointer; text-align: center; }
+    .mode-art {
+      aspect-ratio: 1 / 1; border-radius: 16px;
+      border: 2px solid #a855f7;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.35), inset 0 0 18px rgba(88, 28, 135, 0.65);
+      background: radial-gradient(circle at 50% 25%, #c084fc 0%, #581c87 55%, #160926 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px; position: relative; overflow: hidden;
+    }
+    .mode-art svg { width: 42px; height: 42px; opacity: 0.92; }
+    .mode-art b {
+      margin-top: 4px; font-size: 11px; line-height: 1.05;
+      text-transform: uppercase; text-shadow: 0 2px 6px #000;
+    }
+    .mode-label {
+      margin-top: 6px; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.4px; color: #e2e8f0; text-transform: uppercase;
+    }
+    .mode-tile.active .mode-art {
+      border-color: #f97316;
+      box-shadow: 0 0 16px rgba(249, 115, 22, 0.65);
+    }
+    .sec {
+      font-size: 12px; font-weight: 800; text-transform: uppercase;
+      color: #cbd5e1; margin: 16px 0 8px; display: flex; justify-content: space-between;
+    }
+    .match {
+      background: #121620; border: 1.5px solid #7e22ce;
+      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sub { font-size: 12px; color: #94a3b8; }
+    .btn {
+      background: #9333ea; color: #fff; border: none; border-radius: 9px;
+      padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 11px; }
+    .btn-muted { background: #334155; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .bar { height: 6px; background: #23293a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > div { height: 100%; background: #a855f7; }
+    .room-locked {
+      margin-top: 9px; padding: 8px 10px; border-radius: 9px;
+      background: #0b0e14; color: #94a3b8; font-size: 12px;
+    }
+    .room-open {
+      margin-top: 9px; padding: 9px 11px; border-radius: 9px;
+      background: #0b0e14; border: 1px dashed #a855f7; font-size: 12px;
+    }
+    .box {
+      background: #121620; border: 1px solid #273045;
+      border-radius: 14px; padding: 14px; margin-top: 12px;
+    }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 0; border-bottom: 1px solid #1e2638; font-size: 12px;
+    }
+    .row-item:last-child { border-bottom: none; }
+    input, select {
+      width: 100%; padding: 10px; border-radius: 9px;
+      border: 1px solid #334155; background: #080b10; color: #fff; margin-bottom: 8px; font-size: 13px;
+    }
+    .hidden { display: none; }
+    .footer-tap { text-align: center; font-size: 11px; color: #5c6678; margin-top: 16px; cursor: pointer; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: #0e121a; border-top: 1px solid #1f2738;
+      display: flex; justify-content: space-around; padding: 10px 4px;
+    }
+    .nav button { background: none; border: none; color: #8c96a6; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav button.active { color: #c084fc; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <button class="back-btn" type="button" onclick="resetFilter()">←</button>
+      <div class="top-title">FREE FIRE MAX</div>
+      <div class="gc-chip"><span id="gcNum">21</span> GC</div>
+    </div>
+
+    <div id="homeView">
+      <div class="grid-9" id="modeGrid"></div>
+
+      <div class="sec">
+        <span id="modeHeading">All Modes Matches</span>
+        <span class="sub" id="modeCount"></span>
+      </div>
+      <div id="matchList"></div>
+    </div>
+
+    <div id="gcView" class="box hidden">
+      <h3 style="margin:0 0 6px;">GC Wallet (JazzCash: 0308-3489522)</h3>
+      <div class="row" style="justify-content:flex-start;margin-bottom:10px;">
+        <button class="btn" id="btnDepTab" type="button" onclick="switchWalletTab('deposit')">Deposit</button>
+        <button class="btn btn-muted" id="btnWitTab" type="button" onclick="switchWalletTab('withdraw')">Withdraw</button>
+      </div>
+      <div id="depositForm">
+        <input id="depUid" type="text" placeholder="Free Fire UID / IGN" />
+        <input id="depAmount" type="number" min="10" placeholder="Amount GC" />
+        <input id="depTxid" type="text" placeholder="JazzCash TxID" />
+        <button class="btn" style="width:100%;" type="button" onclick="submitDeposit()">Deposit & WhatsApp</button>
+      </div>
+      <div id="withdrawForm" class="hidden">
+        <input id="witAccount" type="text" placeholder="Your JazzCash Number" />
+        <input id="witGc" type="number" min="10" placeholder="GC to Withdraw" />
+        <button class="btn" style="width:100%;" type="button" onclick="submitWithdraw()">Withdraw & WhatsApp</button>
+      </div>
+      <div class="sec">Requests</div>
+      <div id="txList"></div>
+    </div>
+
+    <div id="profileView" class="box hidden">
+      <h3 style="margin:0 0 8px;">Scrim PK Profile</h3>
+      <div class="row-item"><span>Player</span><b>Scrim PK</b></div>
+      <div class="row-item"><span>JazzCash</span><b>0308-3489522</b></div>
+      <a class="btn" style="margin-top:10px;display:inline-block;" href="https://wa.me/923083489522?text=Scrim%20PK%20Support" target="_blank" rel="noopener">WhatsApp Support</a>
+    </div>
+
+    <div id="adminGate" class="box hidden">
+      <h3 style="margin:0 0 8px;">Admin Panel</h3>
+      <div id="pinBox">
+        <input id="pinInput" type="password" placeholder="PIN (1234)" />
+        <button class="btn" type="button" onclick="unlockPin()">Unlock</button>
+      </div>
+      <div id="adminControls" class="hidden">
+        <input id="newGcInput" type="number" min="0" placeholder="Set Exact GC" />
+        <div class="row" style="justify-content:flex-start;margin-bottom:8px;">
+          <button class="btn" type="button" onclick="setGc()">Save GC</button>
+          <button class="btn" type="button" onclick="addGcQuick(100)">+100</button>
+          <button class="btn btn-red" type="button" onclick="resetSlotsZero()">Reset Slots</button>
+          <button class="btn btn-muted" type="button" onclick="hideAdmin()">Hide</button>
+        </div>
+
+        <select id="roomMatchSelect"></select>
+        <input id="roomIdInput" type="text" placeholder="Room ID" />
+        <input id="roomPassInput" type="text" placeholder="Room Password" />
+        <div class="row" style="justify-content:flex-start;margin-bottom:8px;">
+          <button class="btn btn-green" type="button" onclick="saveRoomSetup()">Publish Room</button>
+          <button class="btn" type="button" onclick="playChime('Room live ho gaya hai')">Audio Alert</button>
+        </div>
+
+        <div id="adminTxList"></div>
+
+        <hr style="border:0;border-top:1px solid #273045;margin:10px 0;" />
+        <input id="mTitle" type="text" placeholder="Match Title" />
+        <select id="mMode"></select>
+        <input id="mEntry" type="number" min="0" placeholder="Entry GC" />
+        <input id="mPrize" type="number" min="0" placeholder="Prize GC" />
+        <input id="mMax" type="number" min="2" placeholder="Max Slots" />
+        <button class="btn" type="button" onclick="addMatchAdmin()">Create Match</button>
+      </div>
+    </div>
+
+    <div class="footer-tap" onclick="secretTap()">v6.0</div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" type="button" onclick="goTab('home',this)">Modes</button>
+    <button type="button" onclick="goTab('gc',this)">GC Wallet</button>
+    <button type="button" onclick="goTab('profile',this)">Profile</button>
+  </nav>
+
+  <script>
+    const ADMIN_PIN = "1234";
+    const K_GC = "scrim_pk_gc_v12", K_M = "scrim_pk_m_v12", K_T = "scrim_pk_t_v12", K_J = "scrim_pk_j_v12";
+    const MODES = [
+      { key: "br_survival", label: "BR SURVIVAL", short: "BR\nSURVIVAL", icon: "shield" },
+      { key: "br_per_kill", label: "BR PER KILL", short: "BR\nPER-KILL", icon: "cross" },
+      { key: "clash_squad", label: "CLASH SQUAD", short: "CLASH\nSQUAD", icon: "mask" },
+      { key: "cs_head", label: "CS HEAD", short: "CS\nHEAD", icon: "target" },
+      { key: "lone_wolf", label: "LONE WOLF", short: "LONE\nWOLF", icon: "wolf" },
+      { key: "lw_loss", label: "LW LOSS", short: "LW\nLOSS", icon: "bolt" },
+      { key: "m590", label: "M590", short: "M590", icon: "gun" },
+      { key: "lone_wolf_pc", label: "LONE WOLF PC", short: "PC LW", icon: "pc" },
+      { key: "clash_squad_pc", label: "CLASH SQUAD PC", short: "PC CS", icon: "pc" }
+    ];
+    const DEF_M = [
+      { id: 1, title: "Lone Wolf 1v1 (100 Entry · 40 Admin)", mode: "lone_wolf", prize: 160, entry: 100, slots: 0, max: 2, roomId: "", roomPass: "" },
+      { id: 2, title: "BR Survival Custom", mode: "br_survival", prize: 1600, entry: 100, slots: 0, max: 48, roomId: "", roomPass: "" },
+      { id: 3, title: "BR Per-Kill Lobby", mode: "br_per_kill", prize: 1200, entry: 90, slots: 0, max: 48, roomId: "", roomPass: "" },
+      { id: 4, title: "Clash Squad 4v4", mode: "clash_squad", prize: 640, entry: 90, slots: 0, max: 8, roomId: "", roomPass: "" },
+      { id: 5, title: "CS Headshot Only", mode: "cs_head", prize: 640, entry: 90, slots: 0, max: 8, roomId: "", roomPass: "" },
+      { id: 6, title: "LW Loss Refund Scrim", mode: "lw_loss", prize: 160, entry: 100, slots: 0, max: 2, roomId: "", roomPass: "" },
+      { id: 7, title: "M590 Shotgun Duel", mode: "m590", prize: 160, entry: 100, slots: 0, max: 2, roomId: "", roomPass: "" },
+      { id: 8, title: "PC Players Lone Wolf", mode: "lone_wolf_pc", prize: 160, entry: 100, slots: 0, max: 2, roomId: "", roomPass: "" },
+      { id: 9, title: "PC Players Clash Squad", mode: "clash_squad_pc", prize: 640, entry: 100, slots: 0, max: 8, roomId: "", roomPass: "" }
+    ];
+
+    let gc = Number(localStorage.getItem(K_GC));
+    if (isNaN(gc) || localStorage.getItem(K_GC) === null) gc = 21;
+    let matches = JSON.parse(localStorage.getItem(K_M) || "null") || DEF_M;
+    let txs = JSON.parse(localStorage.getItem(K_T) || "[]");
+    let joinedIds = JSON.parse(localStorage.getItem(K_J) || "[]");
+    let activeMode = "all", taps = 0;
+
+    const save = () => {
+      localStorage.setItem(K_GC, String(gc));
+      localStorage.setItem(K_M, JSON.stringify(matches));
+      localStorage.setItem(K_T, JSON.stringify(txs));
+      localStorage.setItem(K_J, JSON.stringify(joinedIds));
+    };
+
+    function svgIcon(type) {
+      if (type === "cross") return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+      if (type === "pc") return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>';
+    }
+
+    function playChime(text) {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) {
+          const ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.setValueAtTime(880, ctx.currentTime);
+          g.gain.setValueAtTime(0.12, ctx.currentTime);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
+        }
+      } catch (_) {}
+      if ("speechSynthesis" in window && text) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = "hi-IN";
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function renderModes() {
+      modeGrid.innerHTML = MODES.map(m => `
+        <div class="mode-tile ${activeMode === m.key ? "active" : ""}" onclick="selectMode('${m.key}')">
+          <div class="mode-art">${svgIcon(m.icon)}<b>${m.short.replace(/\n/g, "<br/>")}</b></div>
+          <div class="mode-label">${m.label}</div>
+        </div>
+      `).join("");
+      mMode.innerHTML = MODES.map(m => `<option value="${m.key}">${m.label}</option>`).join("");
+      roomMatchSelect.innerHTML = matches.map(m => `<option value="${m.id}">${m.title}</option>`).join("");
+    }
+
+    function renderTx() {
+      if (!txs.length) { txList.innerHTML = adminTxList.innerHTML = '<div class="sub">कोई रिक्वेस्ट नहीं है।</div>'; return; }
+      txList.innerHTML = txs.map(t => `<div class="row-item"><div><b>${t.type.toUpperCase()} · ${t.amount} GC</b><div class="sub">${t.detail}</div></div><b>${t.status}</b></div>`).join("");
+      adminTxList.innerHTML = txs.map(t => `<div class="row-item"><div><b>${t.type.toUpperCase()} · ${t.amount} GC</b><div class="sub">${t.detail} (${t.status})</div></div><div>${t.status === "pending" ? `<button class="btn btn-sm btn-green" onclick="decideTx(${t.id},'approved')">Approve</button> <button class="btn btn-sm btn-red" onclick="decideTx(${t.id},'rejected')">Reject</button>` : ""}</div></div>`).join("");
+    }
+
+    function render() {
+      gcNum.textContent = gc;
+      renderModes();
+      const list = activeMode === "all" ? matches : matches.filter(m => m.mode === activeMode);
+      const modeObj = MODES.find(x => x.key === activeMode);
+      modeHeading.textContent = modeObj ? modeObj.label : "All Modes Matches";
+      modeCount.textContent = `${list.length} matches`;
+      matchList.innerHTML = list.map(m => {
+        const pct = Math.min(100, Math.round((m.slots / m.max) * 100));
+        const isJoined = joinedIds.includes(m.id);
+        const roomHtml = isJoined
+          ? `<div class="room-open"><b>Room ID:</b> ${m.roomId || "Pending"} · <b>Pass:</b> ${m.roomPass || "Pending"} <button class="btn btn-sm" style="float:right;" onclick="playChime('${m.title} room ready')">Audio</button></div>`
+          : `<div class="room-locked">Room ID & Password join karne ke baad dikhega.</div>`;
+        return `
+          <div class="match">
+            <div class="row">
+              <div><b>${m.title}</b><div class="sub">Prize: ${m.prize} GC · ${m.slots}/${m.max} slots</div></div>
+              <button class="btn" onclick="joinM(${m.id})">${isJoined ? "Joined" : `Join (${m.entry} GC)`}</button>
+            </div>
+            <div class="bar"><div style="width:${pct}%"></div></div>
+            ${roomHtml}
+          </div>
+        `;
+      }).join("");
+      renderTx();
+    }
+
+    function selectMode(k) { activeMode = activeMode === k ? "all" : k; render(); }
+    function resetFilter() { activeMode = "all"; render(); }
+    function joinM(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      if (joinedIds.includes(id)) return playChime(`${m.title} room ready`);
+      if (m.slots >= m.max) return alert("Slots full");
+      if (gc < m.entry) return alert("GC कम है");
+      gc -= m.entry; m.slots += 1; joinedIds.push(id);
+      save(); render(); playChime(`${m.title} join ho gaya`);
+    }
+    function resetSlotsZero() { matches = matches.map(m => ({ ...m, slots: 0 })); joinedIds = []; save(); render(); }
+    function saveRoomSetup() {
+      const m = matches.find(x => x.id === Number(roomMatchSelect.value));
+      if (!m) return;
+      m.roomId = roomIdInput.value.trim(); m.roomPass = roomPassInput.value.trim();
+      save(); render(); playChime("Room publish ho gaya");
+    }
+    function switchWalletTab(mode) {
+      const d = mode === "deposit";
+      depositForm.classList.toggle("hidden", !d); withdrawForm.classList.toggle("hidden", d);
+      btnDepTab.classList.toggle("btn-muted", !d); btnWitTab.classList.toggle("btn-muted", d);
+    }
+    function submitDeposit() {
+      const uid = depUid.value.trim(), amt = parseInt(depAmount.value, 10), txid = depTxid.value.trim();
+      if (!uid || !amt || !txid) return alert("सभी फ़ील्ड भरें");
+      txs.unshift({ id: Date.now(), type: "deposit", amount: amt, detail: `UID ${uid} · TxID ${txid}`, status: "pending" });
+      depUid.value = depAmount.value = depTxid.value = ""; save(); renderTx();
+      window.open(`https://wa.me/923083489522?text=${encodeURIComponent(`Deposit ${amt} GC, UID ${uid}, TxID ${txid}`)}`, "_blank");
+    }
+    function submitWithdraw() {
+      const acc = witAccount.value.trim(), amt = parseInt(witGc.value, 10);
+      if (!acc || !amt) return alert("सभी फ़ील्ड भरें");
+      if (gc < amt) return alert("GC कम है");
+      gc -= amt;
+      txs.unshift({ id: Date.now(), type: "withdraw", amount: amt, detail: `JazzCash ${acc}`, status: "pending" });
+      witAccount.value = witGc.value = ""; save(); render();
+      window.open(`https://wa.me/923083489522?text=${encodeURIComponent(`Withdraw ${amt} GC to ${acc}`)}`, "_blank");
+    }
+    function decideTx(id, d) {
+      const t = txs.find(x => x.id === id);
+      if (!t || t.status !== "pending") return;
+      t.status = d;
+      if (t.type === "deposit" && d === "approved") gc += t.amount;
+      if (t.type === "withdraw" && d === "rejected") gc += t.amount;
+      save(); render();
+    }
+    function goTab(t, btn) {
+      ["home", "gc", "profile"].forEach(id => document.getElementById(id + "View").classList.toggle("hidden", id !== t));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+    }
+    function secretTap() { if (++taps >= 5) { taps = 0; adminGate.classList.remove("hidden"); } }
+    function unlockPin() { if (pinInput.value.trim() === ADMIN_PIN) { pinBox.classList.add("hidden"); adminControls.classList.remove("hidden"); } else alert("गलत PIN"); }
+    function setGc() { const v = parseInt(newGcInput.value, 10); if (!isNaN(v) && v >= 0) { gc = v; newGcInput.value = ""; save(); render(); } }
+    function addGcQuick(a) { gc = Math.max(0, gc + a); save(); render(); }
+    function addMatchAdmin() {
+      const title = mTitle.value.trim(), mode = mMode.value, entry = parseInt(mEntry.value, 10), prize = parseInt(mPrize.value, 10), max = parseInt(mMax.value, 10);
+      if (!title || isNaN(entry) || !prize || !max) return alert("सभी फ़ील्ड भरें");
+      matches.unshift({ id: Date.now(), title, mode, prize, entry, slots: 0, max, roomId: "", roomPass: "" });
+      mTitle.value = mEntry.value = mPrize.value = mMax.value = ""; save(); render();
+    }
+    function hideAdmin() { adminControls.classList.add("hidden"); pinBox.classList.remove("hidden"); adminGate.classList.add("hidden"); pinInput.value = ""; }
+    if (location.hash === "#admin") adminGate.classList.remove("hidden");
+    render();
+  </script>
+</body>
+</html>
