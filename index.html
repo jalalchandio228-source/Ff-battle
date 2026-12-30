@@ -534,3 +534,53 @@
   </script>
 </body>
 </html>
+const POSTER_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300"><rect width="800" height="300" fill="#2e1065"/><text x="32" y="155" fill="#facc15" font-size="38" font-family="Arial,sans-serif" font-weight="900">SCRIM PK LIVE</text></svg>');
+const FALLBACK_MATCHES = {
+  m1: { title: "Lone Wolf Scrim", mode: "lone_wolf", entry: 10, prize: 18, max: 2, startTime: Date.now() + 20000, roomId: "7841209", roomPass: "9922" },
+  m2: { title: "BR Survival", mode: "br_survival", entry: 20, prize: 200, max: 48, startTime: Date.now() + 45000, roomId: "5519823", roomPass: "4411" }
+};
+
+window.selectMode = k => {
+  activeMode = activeMode === k ? "all" : k;
+  const heading = document.getElementById("modeHeading");
+  if (heading) heading.textContent = (MODES.find(m => m.key === activeMode)?.label) || "Live Matches";
+  render();
+  document.getElementById("matchList")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+
+function render() {
+  renderModes();
+  const listEl = document.getElementById("matchList");
+  if (!listEl) return;
+
+  const raw = (liveMatches && Object.keys(liveMatches).length) ? liveMatches : FALLBACK_MATCHES;
+  const arr = Object.entries(raw).map(([id, m]) => ({ id, ...m }));
+  const norm = v => String(v || "").toLowerCase().replace(/\s+/g, "_");
+  const filtered = activeMode === "all" ? arr : arr.filter(m => norm(m.mode) === activeMode);
+  const shown = filtered.length ? filtered : arr;
+
+  const countEl = document.getElementById("modeCount");
+  if (countEl) countEl.textContent = `${shown.length} matches`;
+
+  listEl.innerHTML = shown.map(m => {
+    const joined = !!(m.players && playerUid && m.players[playerUid]);
+    const done = !m.startTime || Date.now() >= m.startTime;
+    const count = m.players ? Object.keys(m.players).length : 0;
+    const pct = Math.min(100, Math.round((count / (m.max || 2)) * 100));
+    const left = m.startTime && !done ? Math.max(0, Math.ceil((m.startTime - Date.now()) / 1000)) + "s" : "Unlocked";
+
+    return `<div class="match">
+      <img class="poster" src="${m.poster || POSTER_FALLBACK}" alt="${m.title || "Match"}" />
+      <div class="match-body">
+        <div class="row">
+          <div><b>${m.title || "Match"}</b><div class="sub">${count}/${m.max || 2} joined · ${left}</div></div>
+          <button class="btn" onclick="joinM('${m.id}',${m.entry || 0},${m.max || 2})">${joined ? "Joined" : `Join (${m.entry || 0} GC)`}</button>
+        </div>
+        <div class="bar"><div style="width:${pct}%"></div></div>
+        ${(joined || done)
+          ? `<div class="room-open"><b>Room ID:</b> ${m.roomId || "Pending"} · <b>Pass:</b> ${m.roomPass || "Pending"}</div>`
+          : `<div class="room-locked">Time khatam hone ya join karne par Room ID & Pass dikhega.</div>`}
+      </div>
+    </div>`;
+  }).join("");
+}
