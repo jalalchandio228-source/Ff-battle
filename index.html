@@ -912,3 +912,26 @@
   </script>
 </body>
 </html>
+window.selectMode = k => {
+  activeMode = activeMode === k ? "all" : k;
+  modeHeading.textContent = (MODES.find(m => m.key === activeMode)?.label) || "Live Matches";
+  render();
+};
+
+function render() {
+  renderModes();
+  const arr = Object.entries(liveMatches).map(([id, m]) => ({ id, ...m }));
+  dashActive.textContent = playerUid ? arr.filter(m => m.players?.[playerUid]).length : 0;
+
+  const norm = v => String(v || "").toLowerCase().replace(/\s+/g, "_");
+  const filtered = activeMode === "all" ? arr : arr.filter(m => norm(m.mode) === activeMode);
+  const list = filtered.length ? filtered : arr;
+
+  modeCount.textContent = `${filtered.length} matches`;
+  matchList.innerHTML = list.length ? list.map(m => {
+    const joined = m.players?.[playerUid];
+    const count = m.players ? Object.keys(m.players).length : 0;
+    const pct = Math.min(100, Math.round((count / (m.max || 2)) * 100));
+    return `<div class="match"><div class="row"><div><b>${m.title || "Match"}</b><div class="sub">Prize: ${m.prize || 0} GC · <b>${count}/${m.max || 2} joined</b></div></div><button class="btn" onclick="joinM('${m.id}',${m.entry || 0},${m.max || 2})">${joined ? "Joined" : `Join (${m.entry || 0} GC)`}</button></div><div class="bar"><div style="width:${pct}%"></div></div>${joined ? `<div class="room-open"><b>Room:</b> ${m.roomId || "Pending"} · <b>Pass:</b> ${m.roomPass || "Pending"}</div>` : `<div class="room-locked">Join ke baad room dikhega.</div>`}</div>`;
+  }).join("") : `<div class="sub">No matches</div>`;
+}
