@@ -1589,3 +1589,335 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrim PK · Free Fire Max</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0 0 88px; font-family: system-ui, -apple-system, Arial, sans-serif; background: #040407; color: #f8fafc; }
+    .app { max-width: 460px; margin: 0 auto; padding: 14px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; position: relative; min-height: 36px; }
+    .back-btn { width: 34px; height: 34px; border-radius: 999px; border: none; background: #f8fafc; color: #050508; font-weight: 900; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .topbar-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 17px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
+    .purple-title { color: #8b5cf6; }
+    .hidden { display: none !important; }
+    .grid-9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .mode-tile { cursor: pointer; text-align: center; }
+    .mode-art { aspect-ratio: 1 / 1; border-radius: 16px; border: 1.5px solid #9333ea; background: radial-gradient(circle at 50% 25%, #c084fc 0%, #581c87 55%, #160726 100%); display: flex; align-items: center; justify-content: center; padding: 8px; }
+    .mode-art span { font-size: 11px; font-weight: 900; text-transform: uppercase; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
+    .mode-label { margin-top: 6px; font-size: 10px; font-weight: 800; color: #f1f5f9; text-transform: uppercase; }
+    .m-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #1e1b2e; margin: 0 -14px 14px; }
+    .m-tabs button { background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 800; padding: 12px 6px; text-transform: uppercase; cursor: pointer; border-bottom: 3px solid transparent; }
+    .m-tabs button.active { color: #facc15; border-bottom-color: #facc15; }
+    .m-card { background: linear-gradient(180deg, #17122b 0%, #100c1f 100%); border: 1.5px solid #3c2e69; border-radius: 18px; overflow: hidden; margin-bottom: 16px; }
+    .m-poster { width: 100%; height: 180px; object-fit: cover; display: block; background: #1e1238; }
+    .m-body { padding: 14px; }
+    .m-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .m-mini-av { width: 32px; height: 32px; border-radius: 999px; background: radial-gradient(circle, #c084fc, #4c1d95); border: 1.5px solid #a855f7; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
+    .m-title { font-size: 14px; font-weight: 900; text-transform: uppercase; }
+    .m-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; text-align: center; margin-bottom: 12px; }
+    .m-stat-lbl { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+    .m-stat-val { font-size: 13px; font-weight: 900; margin-top: 3px; }
+    .c-green { color: #4ade80; } .c-gold { color: #fbbf24; } .c-white { color: #f8fafc; }
+    .m-slot-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #e2e8f0; margin-bottom: 5px; }
+    .m-bar { height: 7px; background: #262040; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .m-bar > div { height: 100%; background: linear-gradient(90deg, #3b82f6, #a855f7); }
+    .m-room-btn { width: 100%; background: #fff; color: #4f46e5; border: none; border-radius: 999px; padding: 12px; font-size: 13px; font-weight: 900; cursor: pointer; }
+    .m-join-btn { width: 100%; background: #7c3aed; color: #fff; border: none; border-radius: 999px; padding: 11px; font-size: 12px; font-weight: 900; cursor: pointer; margin-top: 8px; }
+    .m-room-panel { margin-top: 10px; padding: 11px 12px; border-radius: 12px; background: #091712; border: 1px solid #22c55e; color: #dcfce7; font-size: 12px; }
+    .m-room-locked { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #0b0916; border: 1px solid #2d244c; color: #94a3b8; font-size: 12px; }
+    .wallet-hero { background: linear-gradient(180deg, #1b1433 0%, #141026 100%); border: 1px solid #3f3169; border-radius: 22px; padding: 22px 16px; text-align: center; margin-bottom: 14px; }
+    .wallet-icon-wrap { width: 64px; height: 64px; border-radius: 999px; background: #2b233a; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .wallet-big { font-size: 38px; font-weight: 900; }
+    .wallet-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px; }
+    .w-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .w-pill { background: #1a1430; border: 1px solid #33275a; border-radius: 16px; padding: 12px; text-align: center; }
+    .w-pill .val { font-size: 20px; font-weight: 900; }
+    .w-pill .lbl { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .w-action { background: #1a1430; border: 1px solid #3f2f70; border-radius: 18px; padding: 18px 10px; text-align: center; cursor: pointer; }
+    .w-action .ico { font-size: 22px; margin-bottom: 6px; }
+    .w-action .lbl { font-size: 12px; font-weight: 800; }
+    .btn { background: #7c3aed; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .btn-full { width: 100%; padding: 13px; border-radius: 999px; font-size: 13px; }
+    .rank-sub { text-align: center; color: #facc15; font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+    .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px; align-items: end; margin-bottom: 16px; }
+    .pod-card { background: #17122b; border: 1.5px solid #4c3b7a; border-radius: 16px; padding: 12px 6px; text-align: center; }
+    .pod-card.first { border-color: #eab308; padding: 16px 6px; } .pod-card.third { border-color: #d97706; }
+    .pod-av { width: 46px; height: 46px; border-radius: 999px; background: radial-gradient(circle, #a855f7, #3b0764); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; border: 2px solid #cbd5e1; }
+    .pod-card.first .pod-av { width: 54px; height: 54px; border-color: #facc15; }
+    .pod-name { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pod-coins { background: #0d0a1a; border-radius: 8px; padding: 4px 6px; font-size: 12px; font-weight: 900; color: #f59e0b; margin: 6px 0; display: inline-block; }
+    .pod-rank { font-size: 11px; font-weight: 800; color: #f59e0b; }
+    .seg { background: #1a1430; border-radius: 999px; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 14px; }
+    .seg button { border: none; border-radius: 999px; padding: 10px; background: transparent; color: #cbd5e1; font-weight: 800; cursor: pointer; }
+    .seg button.active { background: #3b82f6; color: #fff; }
+    .rk-row { background: #141026; border: 1px solid #2b2247; border-radius: 14px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .rk-left { display: flex; align-items: center; gap: 10px; }
+    .rk-num { color: #a855f7; font-weight: 900; width: 26px; }
+    .rk-av { width: 34px; height: 34px; border-radius: 999px; background: #4c1d95; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; }
+    .rk-coins { font-size: 12px; font-weight: 900; color: #f59e0b; }
+    .prof-hero { text-align: center; margin-bottom: 14px; }
+    .prof-av { width: 88px; height: 88px; border-radius: 999px; margin: 0 auto 12px; background: radial-gradient(circle at 40% 30%, #c084fc, #581c87 65%, #120624); border: 2px solid #a855f7; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; }
+    .prof-name { font-size: 18px; font-weight: 900; }
+    .prof-edit { font-size: 12px; color: #a855f7; font-weight: 700; margin-top: 6px; cursor: pointer; }
+    .stats-bar { background: #151128; border: 1px solid #8b7da8; border-radius: 18px; padding: 14px 8px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-bottom: 14px; }
+    .stats-bar .num { font-size: 19px; font-weight: 900; }
+    .stats-bar .lbl { font-size: 10px; color: #cbd5e1; margin-top: 3px; }
+    .menu-item { background: #0c0c12; border: 1px solid #1f1e2e; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; cursor: pointer; font-weight: 700; font-size: 14px; }
+    .sched-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #281f47; font-size: 12px; }
+    .sched-item:first-child { border-top: none; padding-top: 0; }
+    .sched-time { color: #facc15; font-weight: 800; text-align: right; }
+    .box { background: #141026; border: 1px solid #3f3169; border-radius: 16px; padding: 14px; margin-top: 12px; }
+    .sub { font-size: 12px; color: #94a3b8; }
+    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #3b2d63; background: #080612; color: #fff; margin-bottom: 9px; font-size: 13px; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #110e1f; border-top: 1px solid #262040; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 12px; z-index: 50; }
+    .nav button { background: none; border: none; color: #e2e8f0; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav-pill { padding: 4px 18px; border-radius: 999px; font-size: 16px; }
+    .nav button.active .nav-pill { background: #e9d5ff; color: #090612; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="homeView">
+      <div class="topbar"><div style="width:34px;"></div><div class="topbar-title">FREE FIRE MAX</div><div style="width:34px;"></div></div>
+      <div class="grid-9" id="modeGrid"></div>
+    </div>
+
+    <div id="matchesView" class="hidden">
+      <div class="topbar"><button class="back-btn" onclick="goTab('home')">&#8592;</button><div class="topbar-title" id="matchesTitle">BR PER KILL</div><div style="width:34px;"></div></div>
+      <div class="m-tabs">
+        <button id="tabOngoing" onclick="setMatchTab('ongoing')">ONGOING</button>
+        <button id="tabUpcoming" class="active" onclick="setMatchTab('upcoming')">UPCOMING</button>
+        <button id="tabResults" onclick="setMatchTab('results')">RESULTS</button>
+      </div>
+      <div id="matchCards"></div>
+    </div>
+
+    <div id="walletView" class="hidden">
+      <div class="topbar"><button class="back-btn" onclick="goTab('home')">&#8592;</button><div class="topbar-title">My Wallet</div><div style="width:34px;"></div></div>
+      <div class="wallet-hero"><div class="wallet-icon-wrap">&#128176;</div><div class="wallet-big" id="wTotal">0</div><div class="wallet-lbl">Total Balance</div></div>
+      <div class="w-grid2">
+        <div class="w-pill"><div class="val" id="wDeposit">0</div><div class="lbl">Deposited</div></div>
+        <div class="w-pill"><div class="val" id="wWinning">0</div><div class="lbl">Winning</div></div>
+      </div>
+      <div class="w-grid2">
+        <div class="w-action" onclick="toggleBox('depositBox')"><div class="ico">&#10133;</div><div class="lbl">Add Coins</div></div>
+        <div class="w-action" onclick="toggleBox('withdrawBox')"><div class="ico">&#128181;</div><div class="lbl">Withdrawal</div></div>
+        <div class="w-action" onclick="convertWinToDeposit()"><div class="ico">&#128260;</div><div class="lbl">Convert &#8594; Deposit</div></div>
+        <div class="w-action" onclick="toggleBox('txBox')"><div class="ico">&#129534;</div><div class="lbl">Transactions</div></div>
+      </div>
+      <button class="btn btn-full" onclick="shareCoins()">&#9654; SHARE COINS</button>
+      <div id="depositBox" class="box hidden">
+        <div style="font-weight:800;margin-bottom:6px;">JazzCash Deposit (0308-3489522)</div>
+        <input id="depUid" placeholder="Free Fire UID / IGN" />
+        <input id="depAmount" type="number" min="10" placeholder="Amount Coins" />
+        <input id="depTxid" placeholder="JazzCash TxID" />
+        <button class="btn" style="width:100%;" onclick="submitDeposit()">Submit &amp; WhatsApp</button>
+      </div>
+      <div id="withdrawBox" class="box hidden">
+        <div style="font-weight:800;margin-bottom:6px;">Withdraw Winning Coins</div>
+        <input id="wdNumber" placeholder="JazzCash / EasyPaisa Number" />
+        <input id="wdAmount" type="number" min="50" placeholder="Amount (Winning Coins)" />
+        <button class="btn" style="width:100%;" onclick="submitWithdraw()">Request Withdrawal</button>
+      </div>
+      <div id="txBox" class="box hidden">
+        <div style="font-weight:800;margin-bottom:6px;">Transactions</div>
+        <div id="txList" class="sub">No transactions yet.</div>
+      </div>
+    </div>
+
+    <div id="rankingView" class="hidden">
+      <div class="topbar"><button class="back-btn" onclick="goTab('home')">&#8592;</button><div class="topbar-title purple-title">LEGENDS ARENA</div><div style="width:34px;"></div></div>
+      <div class="rank-sub">&#128293; Rise to the Top. Rule the Game. &#128081;</div>
+      <div class="podium" id="podiumGrid"></div>
+      <div class="seg">
+        <button id="segAll" class="active" onclick="setRankTab('all')">&#128081; All-Time</button>
+        <button id="segWeekly" onclick="setRankTab('weekly')">&#9889; Weekly</button>
+      </div>
+      <div id="rankRows"></div>
+    </div>
+
+    <div id="profileView" class="hidden">
+      <div class="topbar"><button class="back-btn" onclick="goTab('home')">&#8592;</button><div class="topbar-title">Profile</div><div style="width:34px;"></div></div>
+      <div class="prof-hero">
+        <div class="prof-av" id="profAvatar">SP</div>
+        <div class="prof-name">Username : <span id="profName">Player</span></div>
+        <div class="prof-edit" onclick="toggleBox('editProfBox')">&#9998; Edit In-Game Name &amp; UID</div>
+      </div>
+      <div class="stats-bar">
+        <div><div class="num" id="pDeposit">0</div><div class="lbl">Deposit Coins</div></div>
+        <div><div class="num" id="pWinning">0</div><div class="lbl">Winning Coins</div></div>
+        <div><div class="num" id="pWeekly">0</div><div class="lbl">LB Weekly</div></div>
+      </div>
+
+      <div class="box" style="margin-top:0;margin-bottom:10px;">
+        <div style="font-weight:800;margin-bottom:8px;">&#9200; Upcoming Match Timings</div>
+        <div id="profileSchedule" class="sub">Loading schedule...</div>
+      </div>
+
+      <div class="menu-item" onclick="toggleBox('teamBox')"><span>&#128101; My Team (Squad)</span><span>&#10004;</span></div>
+      <div class="menu-item" onclick="toggleBox('editProfBox')"><span>&#128100; My Profile</span><span>&#10004;</span></div>
+      <div class="menu-item" onclick="goTab('wallet')"><span>&#128188; My Wallet</span><span>&#10004;</span></div>
+      <div class="menu-item" onclick="alert('Played: ' + (userData.played || 0) + ' | Wins: ' + (userData.wins || 0))"><span>&#128202; My Statics</span><span>&#10004;</span></div>
+      <div class="menu-item" onclick="goTab('wallet');toggleBox('txBox', true);"><span>&#128337; Transactions</span><span>&#10004;</span></div>
+
+      <div id="teamBox" class="box hidden">
+        <div style="font-weight:800;margin-bottom:6px;">Team Roster</div>
+        <input id="teamNameInput" placeholder="Team Name" />
+        <input id="teamMembersInput" placeholder="Teammate UIDs (comma separated)" />
+        <button class="btn" style="width:100%;" onclick="saveTeam()">Save Team</button>
+      </div>
+
+      <div id="editProfBox" class="box">
+        <div id="authStatus" class="sub" style="margin-bottom:8px;">Google Login Pending</div>
+        <button id="googleLoginBtn" class="btn" style="width:100%;margin-bottom:8px;" onclick="loginGoogle()">Sign in with Google</button>
+        <button id="googleLogoutBtn" class="btn hidden" style="width:100%;margin-bottom:10px;background:#334155;" onclick="logoutGoogle()">Logout</button>
+        <input id="ignInput" placeholder="In-Game Name (IGN)" />
+        <input id="uidInput" placeholder="Free Fire UID" />
+        <button class="btn" style="width:100%;" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-tab="home" onclick="goTab('home')"><span class="nav-pill">&#127968;</span><span>Home</span></button>
+    <button data-tab="wallet" onclick="goTab('wallet')"><span class="nav-pill">&#128188;</span><span>Wallet</span></button>
+    <button data-tab="ranking" onclick="goTab('ranking')"><span class="nav-pill">&#128202;</span><span>Ranking</span></button>
+    <button data-tab="profile" onclick="goTab('profile')"><span class="nav-pill">&#128100;</span><span>Profile</span></button>
+  </nav>
+
+  <script>
+    const MODES = [
+      { key: "br_survival", label: "BR SURVIVAL" }, { key: "br_per_kill", label: "BR PER KILL" }, { key: "clash_squad", label: "CLASH SQUAD" },
+      { key: "cs_head", label: "CS HEAD" }, { key: "lone_wolf", label: "LONE WOLF" }, { key: "lw_loss", label: "LW LOSS" },
+      { key: "m590", label: "M590" }, { key: "lone_wolf_pc", label: "LONE WOLF PC" }, { key: "clash_squad_pc", label: "CLASH SQUAD PC" }
+    ];
+    const POSTER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ea580c"/><stop offset="55%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#140b24"/></linearGradient></defs><rect width="800" height="360" fill="url(#bg)"/><text x="40" y="210" fill="#fde047" font-size="48" font-family="Arial,sans-serif" font-weight="900">SCRIM PK TOURNAMENT</text><text x="40" y="268" fill="#fff" font-size="22" font-family="Arial,sans-serif" font-weight="700">Fair Play · Room ID &amp; Pass on Join / Timer</text></svg>');
+    const DEMO_MATCHES = {
+      d1: { title: "SOLO PER KILL HIGH ENTRY", mode: "br_per_kill", status: "upcoming", entry: 40, prize: 1250, perKill: 30, type: "SOLO", map: "BERMUDA", max: 48, startTime: Date.now() + 3600000, roomId: "8841209", roomPass: "5522" },
+      d2: { title: "BR SURVIVAL TOP 10", mode: "br_survival", status: "upcoming", entry: 20, prize: 400, perKill: 10, type: "SOLO", map: "PURGATORY", max: 48, startTime: Date.now() + 7200000, roomId: "5519823", roomPass: "4411" },
+      d3: { title: "LONE WOLF PRO 1V1", mode: "lone_wolf", status: "ongoing", entry: 15, prize: 26, perKill: 0, type: "1V1", map: "IRON CAGE", max: 2, startTime: Date.now() - 300000, roomId: "9034112", roomPass: "7788" },
+      d4: { title: "CLASH SQUAD 4V4", mode: "clash_squad", status: "upcoming", entry: 30, prize: 100, perKill: 0, type: "SQUAD", map: "BERMUDA", max: 8, startTime: Date.now() + 10800000, roomId: "3344991", roomPass: "1234" }
+    };
+    const DEMO_LEADERS = [
+      { name: "Thunder", coins: 53160, weekly: 840 }, { name: "Burki", coins: 25077, weekly: 610 }, { name: "Destroyer", coins: 21450, weekly: 540 },
+      { name: "Uqab", coins: 11982, weekly: 420 }, { name: "Asuma", coins: 11409, weekly: 380 }, { name: "Manan", coins: 7814, weekly: 290 }, { name: "Adil", coins: 7553, weekly: 240 }
+    ];
+    let selectedMode = "br_per_kill", matchTab = "upcoming", rankTab = "all", openedRoomId = null;
+    let playerUid = localStorage.getItem("scrim_uid") || "", playerIgn = localStorage.getItem("scrim_ign") || "Player";
+    let liveMatches = {}, userData = { gc: 0, winning: 0, weekly: 0, wins: 0, played: 0, teamName: "", teamMembers: "" };
+
+    function showOnly(viewId) { ["homeView", "matchesView", "walletView", "rankingView", "profileView"].forEach(id => document.getElementById(id).classList.toggle("hidden", id !== viewId)); }
+    function goTab(tab) { showOnly(tab + "View"); document.querySelectorAll(".nav button").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab)); if (tab === "ranking") renderRanking(); if (tab === "profile") renderProfileSchedule(); }
+    window.goTab = goTab;
+    window.openMode = key => { selectedMode = key; const m = MODES.find(x => x.key === key); document.getElementById("matchesTitle").textContent = m ? m.label : "MATCHES"; showOnly("matchesView"); renderMatches(); };
+    window.setMatchTab = tab => { matchTab = tab; ["ongoing", "upcoming", "results"].forEach(t => document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab)); renderMatches(); };
+    window.toggleRoomBox = id => { openedRoomId = openedRoomId === id ? null : id; renderMatches(); };
+    window.toggleBox = (id, forceShow) => { const el = document.getElementById(id); if (el) forceShow === true ? el.classList.remove("hidden") : el.classList.toggle("hidden"); };
+
+    function fmtStartClock(ms) {
+      if (!ms) return "TBA";
+      return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    function fmtTimeLeft(ms) {
+      if (!ms) return "TBA";
+      const d = ms - Date.now();
+      if (d <= 0) return "Live Now";
+      const h = Math.floor(d / 3600000);
+      const m = Math.floor((d % 3600000) / 60000);
+      const s = Math.floor((d % 60000) / 1000);
+      return h > 0 ? `${h}h ${m}m` : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderModes() { document.getElementById("modeGrid").innerHTML = MODES.map(m => `<div class="mode-tile" onclick="openMode('${m.key}')"><div class="mode-art"><span>${m.label}</span></div><div class="mode-label">${m.label}</div></div>`).join(""); }
+
+    function renderMatches() {
+      const raw = Object.keys(liveMatches).length ? liveMatches : DEMO_MATCHES;
+      const all = Object.entries(raw).map(([id, m]) => ({ id, ...m }));
+      const norm = v => String(v || "").toLowerCase().replace(/\s+/g, "_");
+      let list = all.filter(m => norm(m.mode) === selectedMode); if (!list.length) list = all;
+      const byStatus = list.filter(m => (m.status || (m.startTime && Date.now() >= m.startTime ? "ongoing" : "upcoming")).toLowerCase() === matchTab);
+      const shown = byStatus.length ? byStatus : list;
+      document.getElementById("matchCards").innerHTML = shown.map(m => {
+        const joined = !!(m.players && playerUid && m.players[playerUid]);
+        const canSeeRoom = joined || !m.startTime || Date.now() >= m.startTime;
+        const count = m.players ? Object.keys(m.players).length : 0, max = m.max || 48, pct = Math.min(100, Math.round((count / max) * 100));
+        return `<div class="m-card"><img class="m-poster" src="${m.poster || POSTER_SVG}" alt="${m.title || "Match"}" /><div class="m-body"><div class="m-title-row"><div class="m-mini-av">SP</div><div class="m-title">${m.title || "TOURNAMENT"} &#9889;</div></div><div class="m-stats"><div><div class="m-stat-lbl">ENTRY FEE</div><div class="m-stat-val c-green">${m.entry || 0} Coins</div></div><div><div class="m-stat-lbl">PRIZE POOL</div><div class="m-stat-val c-gold">${m.prize || 0} Coins</div></div><div><div class="m-stat-lbl">PER KILL</div><div class="m-stat-val c-gold">${m.perKill || 0} Coins</div></div><div><div class="m-stat-lbl">START / LEFT</div><div class="m-stat-val c-white">${fmtStartClock(m.startTime)} · ${fmtTimeLeft(m.startTime)}</div></div><div><div class="m-stat-lbl">TYPE</div><div class="m-stat-val c-white">${m.type || "SOLO"}</div></div><div><div class="m-stat-lbl">MAP</div><div class="m-stat-val c-white">${m.map || "BERMUDA"}</div></div></div><div class="m-slot-row"><span>Slots: ${count}/${max}</span><span>${pct}%</span></div><div class="m-bar"><div style="width:${pct}%"></div></div><button class="m-room-btn" onclick="toggleRoomBox('${m.id}')">&#128273; ROOM ID &amp; PASS</button>${openedRoomId === m.id ? (canSeeRoom ? `<div class="m-room-panel"><b>Room ID:</b> ${m.roomId || "Pending"} &nbsp;|&nbsp; <b>Pass:</b> ${m.roomPass || "Pending"}</div>` : `<div class="m-room-locked">Match join karne ya time khatam hone par Room ID &amp; Password unlock hoga.</div>`) : ""}<button class="m-join-btn" onclick="joinM('${m.id}',${m.entry || 0},${max})">${joined ? "JOINED" : `JOIN MATCH (${m.entry || 0} Coins)`}</button></div></div>`;
+      }).join("");
+    }
+
+    function renderProfileSchedule() {
+      const raw = Object.keys(liveMatches).length ? liveMatches : DEMO_MATCHES;
+      const items = Object.values(raw).sort((a, b) => (a.startTime || 0) - (b.startTime || 0)).slice(0, 4);
+      document.getElementById("profileSchedule").innerHTML = items.map(m =>
+        `<div class="sched-item"><div><b>${m.title || "Match"}</b><div class="sub">${String(m.mode || "").replace(/_/g, " ").toUpperCase()}</div></div><div class="sched-time">${fmtStartClock(m.startTime)}<div class="sub">${fmtTimeLeft(m.startTime)}</div></div></div>`
+      ).join("");
+    }
+
+    function updateUiStats() {
+      const dep = Number(userData.gc) || 0, win = Number(userData.winning) || 0;
+      document.getElementById("wDeposit").textContent = dep; document.getElementById("wWinning").textContent = win; document.getElementById("wTotal").textContent = dep + win;
+      document.getElementById("pDeposit").textContent = dep; document.getElementById("pWinning").textContent = win; document.getElementById("pWeekly").textContent = Number(userData.weekly) || 0;
+      document.getElementById("profName").textContent = playerIgn; document.getElementById("profAvatar").textContent = (playerIgn || "SP").slice(0, 2).toUpperCase();
+      document.getElementById("ignInput").value = playerIgn; document.getElementById("uidInput").value = playerUid;
+      document.getElementById("teamNameInput").value = userData.teamName || ""; document.getElementById("teamMembersInput").value = userData.teamMembers || "";
+    }
+
+    window.setRankTab = tab => { rankTab = tab; document.getElementById("segAll").classList.toggle("active", tab === "all"); document.getElementById("segWeekly").classList.toggle("active", tab === "weekly"); renderRanking(); };
+    function renderRanking() {
+      const sorted = [...DEMO_LEADERS].sort((a, b) => rankTab === "all" ? b.coins - a.coins : b.weekly - a.weekly);
+      const val = p => rankTab === "all" ? p.coins : p.weekly;
+      const top3 = [sorted[1], sorted[0], sorted[2]], labels = ["RANK #2", "RANK #1", "RANK #3"], cls = ["", "first", "third"];
+      document.getElementById("podiumGrid").innerHTML = top3.map((p, i) => `<div class="pod-card ${cls[i]}"><div class="pod-av">${p.name.slice(0, 2).toUpperCase()}</div><div class="pod-name">${p.name}</div><div class="pod-coins">${val(p)}</div><div class="pod-rank">${labels[i]}</div></div>`).join("");
+      document.getElementById("rankRows").innerHTML = sorted.slice(3).map((p, idx) => `<div class="rk-row"><div class="rk-left"><div class="rk-num">#${idx + 4}</div><div class="rk-av">${p.name.slice(0, 2).toUpperCase()}</div><div style="font-weight:800;font-size:13px;">${p.name}</div></div><div class="rk-coins">${val(p)} Coins</div></div>`).join("");
+    }
+
+    window.saveProfile = () => { const ign = document.getElementById("ignInput").value.trim(), uid = document.getElementById("uidInput").value.trim(); if (ign) { playerIgn = ign; localStorage.setItem("scrim_ign", ign); } if (uid) { playerUid = uid; localStorage.setItem("scrim_uid", uid); } updateUiStats(); window.__bindUser?.(); alert("Profile saved!"); };
+    window.saveTeam = () => { userData.teamName = document.getElementById("teamNameInput").value.trim(); userData.teamMembers = document.getElementById("teamMembersInput").value.trim(); window.__saveTeamDb?.(userData.teamName, userData.teamMembers); alert("Team saved!"); };
+    window.shareCoins = () => alert("Share Coins admin approval se chalega.");
+    window.convertWinToDeposit = () => { if ((userData.winning || 0) <= 0) return alert("Winning Coins 0 hain."); window.__convertWin?.(); };
+
+    renderModes(); updateUiStats(); renderRanking(); renderProfileSchedule();
+    setInterval(() => {
+      if (!document.getElementById("matchesView").classList.contains("hidden")) renderMatches();
+      if (!document.getElementById("profileView").classList.contains("hidden")) renderProfileSchedule();
+    }, 1000);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, runTransaction, push, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = { apiKey: "YOUR_API_KEY", authDomain: "YOUR_PROJECT.firebaseapp.com", databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com", projectId: "YOUR_PROJECT", storageBucket: "YOUR_PROJECT.appspot.com", messagingSenderId: "YOUR_SENDER_ID", appId: "YOUR_APP_ID" };
+    if (firebaseConfig.apiKey === "YOUR_API_KEY") return;
+
+    const app = initializeApp(firebaseConfig), db = getDatabase(app), auth = getAuth(app), provider = new GoogleAuthProvider();
+    let unsubUser = null;
+    window.loginGoogle = () => signInWithPopup(auth, provider);
+    window.logoutGoogle = () => signOut(auth);
+    onAuthStateChanged(auth, user => {
+      if (user) { playerUid = user.uid; if (user.displayName) { playerIgn = user.displayName; localStorage.setItem("scrim_ign", playerIgn); } localStorage.setItem("scrim_uid", user.uid); document.getElementById("authStatus").textContent = `Signed in: ${user.email || user.uid}`; document.getElementById("googleLoginBtn").classList.add("hidden"); document.getElementById("googleLogoutBtn").classList.remove("hidden"); }
+      else { document.getElementById("authStatus").textContent = "Google Login Pending"; document.getElementById("googleLoginBtn").classList.remove("hidden"); document.getElementById("googleLogoutBtn").classList.add("hidden"); }
+      updateUiStats(); window.__bindUser?.();
+    });
+    window.__bindUser = () => { if (unsubUser) unsubUser(); const uid = auth.currentUser?.uid || localStorage.getItem("scrim_uid") || ""; if (!uid) return; unsubUser = onValue(ref(db, `users/${uid}`), snap => { userData = { gc: 0, winning: 0, weekly: 0, wins: 0, played: 0, teamName: "", teamMembers: "", ...(snap.val() || {}) }; updateUiStats(); }); };
+    window.__saveTeamDb = async (teamName, teamMembers) => { const uid = auth.currentUser?.uid || localStorage.getItem("scrim_uid") || ""; if (!uid) return; await update(ref(db, `users/${uid}`), { teamName, teamMembers }); };
+    onValue(ref(db, "matches"), snap => { liveMatches = snap.val() || {}; renderMatches(); renderProfileSchedule(); });
+    window.joinM = async (id, entry, max) => {
+      const uid = auth.currentUser?.uid || localStorage.getItem("scrim_uid") || ""; if (!uid) return alert("Profile tab mein Google login ya UID save karo.");
+      if (id.startsWith("d")) { DEMO_MATCHES[id].players = DEMO_MATCHES[id].players || {}; DEMO_MATCHES[id].players[uid] = true; renderMatches(); return; }
+      if ((userData.gc || 0) < entry) return alert("Deposit Coins kam hain.");
+      await runTransaction(ref(db, `matches/${id}`), m => { if (!m) return m; m.players = m.players || {}; if (m.players[uid] || Object.keys(m.players).length >= max) return m; m.players[uid] = { ign: playerIgn, team: userData.teamName || "" }; return m; });
+      await runTransaction(ref(db, `users/${uid}/gc`), v => Math.max(0, (v || 0) - entry));
+      await runTransaction(ref(db, `users/${uid}/played`), v => (v || 0) + 1);
+    };
+    window.submitDeposit = async () => { const uid = document.getElementById("depUid").value.trim(), amt = parseInt(document.getElementById("depAmount").value, 10), txid = document.getElementById("depTxid").value.trim(); if (!uid || !amt || !txid) return alert("Sab fields bharo"); await push(ref(db, "requests"), { uid, amount: amt, txid, status: "pending", time: Date.now() }); window.open(`https://wa.me/923083489522?text=${encodeURIComponent(`Deposit ${amt} Coins, UID ${uid}, TxID ${txid}`)}`, "_blank"); };
+    window.submitWithdraw = async () => { const num = document.getElementById("wdNumber").value.trim(), amt = parseInt(document.getElementById("wdAmount").value, 10), uid = auth.currentUser?.uid || localStorage.getItem("scrim_uid") || ""; if (!uid || !num || !amt) return alert("Sab fields bharo"); await push(ref(db, "withdrawals"), { uid, number: num, amount: amt, status: "pending", time: Date.now() }); alert("Withdrawal request sent."); };
+    window.__convertWin = async () => { const uid = auth.currentUser?.uid || localStorage.getItem("scrim_uid") || ""; if (!uid) return; const amt = Number(userData.winning) || 0; await runTransaction(ref(db, `users/${uid}`), u => { if (!u || (u.winning || 0) < amt) return u; u.gc = (u.gc || 0) + amt; u.winning = (u.winning || 0) - amt; return u; }); };
+  </script>
+</body>
+</html>
