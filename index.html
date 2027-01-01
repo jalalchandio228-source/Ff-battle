@@ -471,3 +471,419 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Grid — Tournaments & Racing</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0 0 84px; font-family: system-ui, -apple-system, Arial, sans-serif; background: #05040a; color: #f8fafc; }
+    .app { max-width: 460px; margin: 0 auto; min-height: 100vh; }
+    .hidden { display: none !important; }
+    .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #0a0714; border-bottom: 1px solid #24193d; }
+    .user-chip { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .avatar-slot { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #7c3aed; background: #140d26; display: grid; place-items: center; overflow: hidden; font-size: 10px; font-weight: 800; color: #c4b5fd; }
+    .avatar-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-name { font-size: 14px; font-weight: 900; }
+    .brand-sub { font-size: 11px; color: #a78bfa; font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #35235c; background: #161029; color: #e9d5ff; display: grid; place-items: center; cursor: pointer; font-size: 14px; }
+    .wallet-pill { background: #6d28d9; border: 1.5px solid #a855f7; color: #fff; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .wrap { padding: 14px; }
+    .ticker { background: #130e24; border: 1px solid #2c1f4d; border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #e2e8f0; margin-bottom: 14px; }
+    .sec-title { font-size: 16px; font-weight: 900; margin: 4px 0 2px; }
+    .sec-sub { font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+    .photo-slot { width: 100%; border-radius: 16px; border: 1.5px dashed #6d28d9; background: #100b21; overflow: hidden; display: grid; place-items: center; color: #c4b5fd; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-slot { height: 136px; margin-bottom: 14px; }
+    .quick4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    .qitem { text-align: center; cursor: pointer; }
+    .qbox { height: 56px; border-radius: 15px; background: linear-gradient(145deg, #5b21b6, #3b0764); border: 1px solid #7c3aed; display: grid; place-items: center; font-size: 20px; margin-bottom: 5px; }
+    .qitem span { font-size: 10.5px; font-weight: 800; color: #e2e8f0; }
+    .live-badge { background: #dc2626; color: #fff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+    .fair-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .fair-card { background: #140e28; border: 1.5px solid #3c266d; border-radius: 14px; overflow: hidden; }
+    .fair-tag { background: #2563eb; color: #fff; font-size: 10px; font-weight: 800; padding: 4px 8px; }
+    .fair-slot { height: 88px; border: none; border-radius: 0; }
+    .grid-9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .tile { cursor: pointer; text-align: center; }
+    .tile-box { aspect-ratio: 1 / 1; border-radius: 15px; border: 1.5px solid #6d28d9; background: #140b2b; display: flex; align-items: center; justify-content: center; padding: 6px; text-align: center; font-size: 10px; font-weight: 900; color: #ede9fe; }
+    .tile.active .tile-box { border-color: #facc15; }
+    .tile-lbl { margin-top: 5px; font-size: 10px; font-weight: 800; color: #e2e8f0; }
+    .tabs3 { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #24193d; margin-bottom: 14px; }
+    .tabs3 button { background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 800; padding: 11px 4px; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tabs3 button.active { color: #facc15; border-bottom-color: #facc15; }
+    .card { background: #130e26; border: 1.5px solid #392863; border-radius: 18px; overflow: hidden; margin-bottom: 16px; }
+    .poster-slot { height: 128px; border: none; border-bottom: 1.5px dashed #4c1d95; border-radius: 0; }
+    .card-body { padding: 14px; }
+    .stats6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; text-align: center; margin-bottom: 10px; }
+    .lbl { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
+    .val { font-size: 12.5px; font-weight: 900; margin-top: 2px; }
+    .green { color: #4ade80; } .gold { color: #facc15; } .cyan { color: #38bdf8; }
+    .prize-note { background: #1b1336; border: 1px solid #4c1d95; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 700; color: #fde68a; margin-bottom: 10px; text-align: center; }
+    .bar { height: 7px; background: #261e42; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, #3b82f6, #a855f7); }
+    .btn-p { width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 900; cursor: pointer; color: #fff; background: linear-gradient(90deg, #6d28d9, #7c3aed); margin-bottom: 8px; }
+    .btn-s { width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 900; cursor: pointer; color: #fff; background: #3b1d7a; border: 1px solid #6d28d9; margin-bottom: 8px; }
+    .room-ok { padding: 10px 12px; border-radius: 10px; background: #081c13; border: 1px solid #22c55e; color: #dcfce7; font-size: 12px; margin-bottom: 8px; }
+    .room-no { padding: 10px 12px; border-radius: 10px; background: #0a0714; border: 1px solid #392863; color: #facc15; font-size: 12px; margin-bottom: 8px; }
+    .panel { background: #130e26; border: 1.5px solid #322159; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+    .w-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .w-tile { background: #1a1233; border: 1px solid #3d286b; border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; }
+    .w-tile b { display: block; font-size: 12px; margin-top: 5px; }
+    .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: end; margin: 14px 0; }
+    .pod { background: #140f29; border: 1.5px solid #3f2b6e; border-radius: 16px; padding: 12px 6px; text-align: center; }
+    .pod.first { border-color: #facc15; padding: 18px 6px; }
+    .pod-av { width: 48px; height: 48px; margin: 0 auto; font-size: 9px; }
+    .switch2 { display: grid; grid-template-columns: 1fr 1fr; background: #120d24; border: 1px solid #2e1f52; border-radius: 999px; padding: 4px; margin-bottom: 12px; }
+    .switch2 button { border: none; border-radius: 999px; padding: 9px; font-size: 12px; font-weight: 800; background: none; color: #94a3b8; cursor: pointer; }
+    .switch2 button.active { background: #2563eb; color: #fff; }
+    .stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; background: #15102b; border: 1px solid #3c2869; border-radius: 16px; padding: 14px 8px; margin: 12px 0; }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: #110c21; border: 1px solid #2a1d4a; border-radius: 14px; margin-bottom: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #443178; background: #080612; color: #fff; margin-bottom: 9px; font-size: 13px; }
+    .line-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #261c45; font-size: 12px; }
+    .line-item:first-child { border-top: none; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #0d091b; border-top: 1px solid #24193d; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 10px; z-index: 50; }
+    .nav button { background: none; border: none; color: #cbd5e1; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav .pill { padding: 4px 16px; border-radius: 999px; font-size: 15px; }
+    .nav button.active .pill { background: #e9d5ff; color: #090612; }
+    .nav button.active { color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="user-chip" onclick="openTab('profile')">
+        <div class="avatar-slot" id="hdrAvatarSlot">+ Photo</div>
+        <div>
+          <div class="brand-name" id="hdrUser">Signed Out</div>
+          <div class="brand-sub" id="hdrSub">APEX GRID</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" title="Sign In" onclick="openTab('auth')">&#128274;</button>
+        <button class="wallet-pill" onclick="openTab('wallet')"><span id="topCoins">0</span> | +</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- HOME -->
+      <section id="tab-home">
+        <div class="ticker">Welcome to Apex Grid — Entry, Per Kill &amp; Booyah Prizes Listed</div>
+
+        <div class="sec-title">IMPORTANT !</div>
+        <div class="sec-sub">Updates and Alerts</div>
+        <div class="photo-slot hero-slot" id="heroSlot" onclick="pickMedia('hero')">+ Upload Banner Photo</div>
+
+        <div class="quick4">
+          <div class="qitem" onclick="openTab('auth')"><div class="qbox">&#128273;</div><span>Sign In</span></div>
+          <div class="qitem" onclick="openWhatsApp()"><div class="qbox">&#128172;</div><span>WhatsApp</span></div>
+          <div class="qitem" onclick="window.open('https://youtube.com','_blank')"><div class="qbox">&#9654;&#65039;</div><span>YouTube</span></div>
+          <div class="qitem" onclick="openTab('wallet')"><div class="qbox">&#128188;</div><span>My Wallet</span></div>
+        </div>
+
+        <div class="sec-title">EXCLUSIVE <span class="live-badge">LIVE</span></div>
+        <div class="sec-sub">Big Winnings For All</div>
+        <div class="fair-row">
+          <div class="fair-card">
+            <div class="fair-tag">&#10004; FairPlay : ON</div>
+            <div class="photo-slot fair-slot" id="fair1Slot" onclick="pickMedia('fair1')">+ Photo 1</div>
+          </div>
+          <div class="fair-card">
+            <div class="fair-tag">&#10004; FairPlay : ON</div>
+            <div class="photo-slot fair-slot" id="fair2Slot" onclick="pickMedia('fair2')">+ Photo 2</div>
+          </div>
+        </div>
+
+        <div class="sec-title" style="margin-bottom:10px;">TOURNAMENT &amp; RACING MODES</div>
+        <div class="grid-9" id="modeGrid"></div>
+
+        <div class="tabs3">
+          <button id="st-ongoing" onclick="setStatus('ongoing')">ONGOING</button>
+          <button id="st-upcoming" class="active" onclick="setStatus('upcoming')">UPCOMING</button>
+          <button id="st-results" onclick="setStatus('results')">RESULTS</button>
+        </div>
+        <div id="matchList"></div>
+      </section>
+
+      <!-- WALLET -->
+      <section id="tab-wallet" class="hidden">
+        <div class="panel" style="text-align:center;">
+          <div style="font-size:32px;margin-bottom:6px;">&#128188;</div>
+          <div style="font-size:36px;font-weight:900;" id="wTotal">0</div>
+          <div class="lbl" style="margin-top:4px;">TOTAL BALANCE</div>
+        </div>
+        <div class="w-grid">
+          <div class="w-tile"><div class="val green" id="wDep">0</div><span class="lbl">Deposited</span></div>
+          <div class="w-tile"><div class="val gold" id="wWin">0</div><span class="lbl">Winning</span></div>
+          <div class="w-tile" onclick="toggleBox('depBox')"><div>&#10133;</div><b>Add Coins</b></div>
+          <div class="w-tile" onclick="toggleBox('wdBox')"><div>&#128184;</div><b>Withdrawal</b></div>
+          <div class="w-tile" onclick="convertWinToDep()"><div>&#128260;</div><b>Convert &rarr; Deposit</b></div>
+          <div class="w-tile" onclick="toggleBox('txBox')"><div>&#129534;</div><b>Transactions</b></div>
+        </div>
+        <button class="btn-p" onclick="shareCoins()">&#9654; SHARE COINS</button>
+
+        <div id="depBox" class="panel">
+          <div style="font-weight:900;margin-bottom:8px;">Manual Deposit</div>
+          <input id="depAmt" type="number" min="1" placeholder="Deposit Coins / Rs Amount" />
+          <input id="depTxid" placeholder="Transaction ID (TxID)" />
+          <button class="btn-p" style="margin-bottom:0;" onclick="addDeposit()">Add Deposit Coins</button>
+        </div>
+
+        <div id="wdBox" class="panel hidden">
+          <div style="font-weight:900;margin-bottom:8px;">Withdraw Winning Coins</div>
+          <input id="wdNum" placeholder="Account Number" />
+          <input id="wdAmt" type="number" min="1" placeholder="Amount" />
+          <button class="btn-s" onclick="requestWithdraw()">Request Withdrawal</button>
+        </div>
+
+        <div id="txBox" class="panel hidden">
+          <div style="font-weight:900;margin-bottom:8px;">Transactions</div>
+          <div id="txList"><div class="lbl">No transactions yet</div></div>
+        </div>
+      </section>
+
+      <!-- RANKING -->
+      <section id="tab-ranking" class="hidden">
+        <div class="panel" style="text-align:center;">
+          <div style="font-size:18px;font-weight:900;color:#a78bfa;">LEGENDS ARENA</div>
+          <div class="lbl" style="margin-top:4px;text-transform:none;">Rise to the Top. Rule the Game.</div>
+          <div class="podium">
+            <div class="pod"><div class="avatar-slot pod-av" id="pod2Slot" onclick="pickMedia('pod2')">+ P2</div><div style="font-size:11px;font-weight:800;margin-top:6px;">-</div><div class="val gold">0</div><div class="lbl">RANK #2</div></div>
+            <div class="pod first"><div class="avatar-slot pod-av" id="pod1Slot" onclick="pickMedia('pod1')">+ P1</div><div style="font-size:12px;font-weight:900;margin-top:6px;">-</div><div class="val gold">0</div><div class="lbl">RANK #1</div></div>
+            <div class="pod"><div class="avatar-slot pod-av" id="pod3Slot" onclick="pickMedia('pod3')">+ P3</div><div style="font-size:11px;font-weight:800;margin-top:6px;">-</div><div class="val gold">0</div><div class="lbl">RANK #3</div></div>
+          </div>
+          <div class="switch2">
+            <button id="rk-all" class="active" onclick="setRankMode('all')">&#128081; All-Time</button>
+            <button id="rk-wk" onclick="setRankMode('wk')">&#9889; Weekly</button>
+          </div>
+          <div id="rankList"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="tab-profile" class="hidden">
+        <div class="panel" style="text-align:center;">
+          <div class="avatar-slot" id="profAvatarSlot" style="width:78px;height:78px;margin:0 auto;" onclick="pickMedia('avatar')">+ Photo</div>
+          <div style="font-size:18px;font-weight:900;margin-top:8px;" id="pName">Username : Signed Out</div>
+          <div class="lbl" style="margin-top:4px;color:#c084fc;cursor:pointer;text-transform:none;" onclick="openTab('auth')">Sign In / Edit Name, UID &amp; Password</div>
+          <div class="stat3">
+            <div><div class="val" id="pDep">0</div><div class="lbl">Deposit Coins</div></div>
+            <div><div class="val" id="pWin">0</div><div class="lbl">Winning Coins</div></div>
+            <div><div class="val" id="pWk">0</div><div class="lbl">LB Weekly</div></div>
+          </div>
+        </div>
+
+        <div class="menu-row" onclick="openTab('auth')"><span>Sign In / My Profile</span><span>&#10004;</span></div>
+        <div class="menu-row" onclick="openTab('wallet')"><span>My Wallet</span><span>&#10004;</span></div>
+        <div class="menu-row" onclick="openTab('ranking')"><span>My Statics / Ranking</span><span>&#10004;</span></div>
+        <div class="menu-row" onclick="openTab('wallet');toggleBox('txBox')"><span>Transactions</span><span>&#10004;</span></div>
+
+        <div class="panel" style="margin-top:12px;">
+          <div style="font-weight:900;margin-bottom:8px;">Upload / Replace Photo Slots</div>
+          <select id="slotSelect">
+            <option value="avatar">Profile / Header Avatar</option>
+            <option value="hero">Home Banner</option>
+            <option value="fair1">Exclusive Card 1</option>
+            <option value="fair2">Exclusive Card 2</option>
+            <option value="pod1">Ranking #1 Photo</option>
+            <option value="pod2">Ranking #2 Photo</option>
+            <option value="pod3">Ranking #3 Photo</option>
+            <option value="poster_m1">Match 1 Poster (Racing)</option>
+            <option value="poster_m2">Match 2 Poster (Lone Wolf)</option>
+            <option value="poster_m3">Match 3 Poster (Solo Scrim)</option>
+          </select>
+          <input id="slotUrl" placeholder="Photo URL (https://...)" />
+          <input id="slotFile" type="file" accept="image/*" />
+          <button class="btn-p" onclick="saveSlotMedia()">Save Photo</button>
+          <button class="btn-s" onclick="clearSlotMedia()">Remove Photo</button>
+        </div>
+      </section>
+
+      <!-- SIGN IN -->
+      <section id="tab-auth" class="hidden">
+        <div class="panel">
+          <div style="font-size:18px;font-weight:900;margin-bottom:4px;">Sign In</div>
+          <div class="lbl" style="margin-bottom:12px;text-transform:none;">Enter your account details to sign in</div>
+          <input id="inIgn" placeholder="In-Game Name (IGN)" />
+          <input id="inUid" placeholder="Game UID" />
+          <input id="inEmail" type="email" placeholder="Gmail / Email" />
+          <input id="inPass" type="password" placeholder="Password" />
+          <button class="btn-p" onclick="signIn()">Sign In</button>
+          <button class="btn-s" onclick="signOut()">Sign Out</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-tab="home" onclick="openTab('home')"><span class="pill">&#127968;</span><span>Home</span></button>
+    <button data-tab="wallet" onclick="openTab('wallet')"><span class="pill">&#128188;</span><span>Wallet</span></button>
+    <button data-tab="ranking" onclick="openTab('ranking')"><span class="pill">&#128202;</span><span>Ranking</span></button>
+    <button data-tab="profile" onclick="openTab('profile')"><span class="pill">&#128100;</span><span>Profile</span></button>
+  </nav>
+
+  <script>
+    const MODES = [
+      { k: "br_survival", l: "BR SURVIVAL" }, { k: "br_per_kill", l: "BR PER KILL" }, { k: "clash_squad", l: "CLASH SQUAD" },
+      { k: "cs_head", l: "CS HEAD" }, { k: "lone_wolf", l: "LONE WOLF" }, { k: "lw_loss", l: "LW LOSS" },
+      { k: "m590", l: "M590" }, { k: "racing", l: "RACING" }, { k: "lw_pc", l: "LONE WOLF PC" }
+    ];
+    const MATCHES = [
+      {
+        id: "m1", mode: "racing", status: "upcoming", title: "STREET RACING EVENT",
+        entry: 50, prize: 500, perKillLabel: "1st: 300 Rs",
+        prizeDetail: "1st Place: 300 Rs · 2nd Place: 150 Rs · 3rd Place: 50 Rs",
+        type: "RACE", map: "TRACK", max: 12, durationMin: 20, startTime: Date.now() + 3600000, roomId: "4401928", roomPass: "1122"
+      },
+      {
+        id: "m2", mode: "lone_wolf", status: "upcoming", title: "LONE WOLF 1V1",
+        entry: 100, prize: 180, perKillLabel: "Booyah: 180 Rs",
+        prizeDetail: "Winner / Booyah Prize: 180 Rs",
+        type: "1V1", map: "ARENA", max: 2, durationMin: 15, startTime: Date.now() + 5400000, roomId: "7841209", roomPass: "3344"
+      },
+      {
+        id: "m3", mode: "br_per_kill", status: "ongoing", title: "SOLO FULL MAP SCRIM",
+        entry: 40, prize: 1300, perKillLabel: "20 Rs / Kill",
+        prizeDetail: "Booyah (1st): 340 Rs · Per Kill: 20 Rs · Total Pool: 1300 Rs",
+        type: "SOLO", map: "BERMUDA", max: 48, durationMin: 35, startTime: Date.now() - 120000, roomId: "5519823", roomPass: "5566"
+      }
+    ];
+
+    let mode = "all", statusTab = "upcoming", rankMode = "all", openRoom = null;
+    let depCoins = Number(localStorage.getItem("ag_dep") ?? 0);
+    let winCoins = Number(localStorage.getItem("ag_win") ?? 0);
+    let wkCoins = Number(localStorage.getItem("ag_wk") ?? 0);
+    let signedIn = localStorage.getItem("ag_signed") === "1";
+    let ign = localStorage.getItem("ag_ign") || "";
+    let uid = localStorage.getItem("ag_uid") || "";
+    let email = localStorage.getItem("ag_email") || "";
+    let pass = localStorage.getItem("ag_pass") || "";
+    const joined = new Set(JSON.parse(localStorage.getItem("ag_joined") || "[]"));
+    const txs = JSON.parse(localStorage.getItem("ag_txs") || "[]");
+    const media = JSON.parse(localStorage.getItem("ag_media") || "{}");
+
+    const fmtClock = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    function setSlotHtml(el, key, fallback) {
+      el.innerHTML = media[key] ? `<img src="${media[key]}" alt="${key}" />` : fallback;
+    }
+
+    function renderMediaSlots() {
+      setSlotHtml(hdrAvatarSlot, "avatar", "+ Photo");
+      setSlotHtml(profAvatarSlot, "avatar", "+ Photo");
+      setSlotHtml(heroSlot, "hero", "+ Upload Banner Photo");
+      setSlotHtml(fair1Slot, "fair1", "+ Photo 1");
+      setSlotHtml(fair2Slot, "fair2", "+ Photo 2");
+      setSlotHtml(pod1Slot, "pod1", "+ P1");
+      setSlotHtml(pod2Slot, "pod2", "+ P2");
+      setSlotHtml(pod3Slot, "pod3", "+ P3");
+    }
+
+    function pickMedia(key) { slotSelect.value = key; openTab("profile"); slotFile.click(); }
+
+    function saveSlotMedia() {
+      const key = slotSelect.value, url = slotUrl.value.trim(), file = slotFile.files[0];
+      const done = src => { media[key] = src; localStorage.setItem("ag_media", JSON.stringify(media)); slotUrl.value = ""; slotFile.value = ""; renderMediaSlots(); renderMatches(); alert("Photo saved."); };
+      if (file) { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(file); }
+      else if (url) done(url);
+      else alert("File chunein ya URL daalen.");
+    }
+
+    function clearSlotMedia() { delete media[slotSelect.value]; localStorage.setItem("ag_media", JSON.stringify(media)); renderMediaSlots(); renderMatches(); }
+
+    function syncUI() {
+      const total = depCoins + winCoins;
+      topCoins.textContent = wTotal.textContent = total;
+      wDep.textContent = pDep.textContent = depCoins;
+      wWin.textContent = pWin.textContent = winCoins;
+      pWk.textContent = wkCoins;
+      hdrUser.textContent = signedIn && ign ? ign : "Signed Out";
+      hdrSub.textContent = signedIn && uid ? `UID: ${uid}` : "APEX GRID";
+      pName.textContent = `Username : ${signedIn && ign ? ign : "Signed Out"}`;
+      inIgn.value = ign; inUid.value = uid; inEmail.value = email; inPass.value = pass;
+      renderMediaSlots(); renderTx(); renderRanking();
+    }
+
+    function openTab(t) {
+      ["home", "wallet", "ranking", "profile", "auth"].forEach(x => document.getElementById("tab-" + x).classList.toggle("hidden", x !== t));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    }
+
+    function toggleBox(id) { ["depBox", "wdBox", "txBox"].forEach(x => document.getElementById(x).classList.toggle("hidden", x !== id)); }
+    function setStatus(s) { statusTab = s; ["ongoing", "upcoming", "results"].forEach(x => document.getElementById("st-" + x).classList.toggle("active", x === s)); renderMatches(); }
+    function setRankMode(m) { rankMode = m; document.getElementById("rk-all").classList.toggle("active", m === "all"); document.getElementById("rk-wk").classList.toggle("active", m === "wk"); renderRanking(); }
+
+    function renderModes() {
+      modeGrid.innerHTML = MODES.map(m => `<div class="tile ${mode === m.k ? "active" : ""}" onclick="mode=(mode==='${m.k}'?'all':'${m.k}');renderModes();renderMatches();"><div class="tile-box">${m.l}</div><div class="tile-lbl">${m.l}</div></div>`).join("");
+    }
+
+    function renderMatches() {
+      let list = mode === "all" ? MATCHES : MATCHES.filter(m => m.mode === mode);
+      const bySt = list.filter(m => m.status === statusTab);
+      if (bySt.length) list = bySt;
+      matchList.innerHTML = list.map(m => {
+        const isJoined = joined.has(m.id);
+        const isTimeOver = Date.now() >= m.startTime;
+        const canSee = isJoined && isTimeOver;
+        const count = isJoined ? 1 : 0;
+        const pct = Math.min(100, Math.round((count / m.max) * 100));
+        const posterKey = "poster_" + m.id;
+        const posterHtml = media[posterKey] ? `<img src="${media[posterKey]}" alt="${m.title}" />` : `+ Add ${m.title} Poster`;
+        return `<div class="card"><div class="photo-slot poster-slot" onclick="pickMedia('${posterKey}')">${posterHtml}</div><div class="card-body"><div style="font-weight:900;font-size:14px;margin-bottom:10px;">${m.title}</div><div class="stats6"><div><div class="lbl">ENTRY</div><div class="val green">${m.entry} Rs</div></div><div><div class="lbl">TOTAL PRIZE</div><div class="val gold">${m.prize} Rs</div></div><div><div class="lbl">KILL / WIN</div><div class="val cyan">${m.perKillLabel}</div></div><div><div class="lbl">TIME</div><div class="val">${fmtClock(m.startTime)}</div></div><div><div class="lbl">TYPE</div><div class="val">${m.type}</div></div><div><div class="lbl">MAP</div><div class="val">${m.map}</div></div></div><div class="prize-note">${m.prizeDetail}</div><div class="lbl">Slots: ${count}/${m.max} (${pct}%) · Duration: ${m.durationMin} min</div><div class="bar"><div style="width:${pct}%"></div></div><button class="btn-p" onclick="openRoom = openRoom === '${m.id}' ? null : '${m.id}';renderMatches();">&#128273; ROOM ID &amp; PASS</button>${openRoom === m.id ? (canSee ? `<div class="room-ok"><b>ID:</b> ${m.roomId} &middot; <b>Pass:</b> ${m.roomPass}</div>` : `<div class="room-no">Locked: ${!isJoined ? "Pehle match join karein" : `Time ${fmtClock(m.startTime)} ka intezar karein`}</div>`) : ""}<button class="btn-s" onclick="joinMatch('${m.id}')">${isJoined ? "JOINED" : "JOIN MATCH (No Auto Cut)"}</button></div></div>`;
+      }).join("");
+    }
+
+    function joinMatch(id) {
+      if (!signedIn || !ign || !uid) { openTab("auth"); return alert("Pehle Sign In karein (IGN & UID)."); }
+      if (joined.has(id)) return alert("Already joined.");
+      joined.add(id); localStorage.setItem("ag_joined", JSON.stringify([...joined])); renderMatches();
+    }
+
+    function addDeposit() {
+      const amt = parseInt(depAmt.value, 10);
+      if (!amt || amt <= 0) return alert("Valid amount daalen.");
+      depCoins += amt;
+      txs.unshift({ t: "Deposit", a: `+${amt} Rs`, ref: depTxid.value.trim() || "Manual", d: new Date().toLocaleDateString() });
+      localStorage.setItem("ag_dep", String(depCoins)); localStorage.setItem("ag_txs", JSON.stringify(txs));
+      depAmt.value = ""; depTxid.value = ""; syncUI();
+    }
+
+    function requestWithdraw() {
+      const amt = parseInt(wdAmt.value, 10);
+      if (!wdNum.value.trim() || !amt || amt <= 0) return alert("Number aur Amount daalen.");
+      if (amt > winCoins) return alert("Winning Coins kam hain.");
+      winCoins -= amt;
+      txs.unshift({ t: "Withdraw", a: `-${amt} Rs`, ref: wdNum.value.trim(), d: new Date().toLocaleDateString() });
+      localStorage.setItem("ag_win", String(winCoins)); localStorage.setItem("ag_txs", JSON.stringify(txs));
+      wdAmt.value = ""; syncUI();
+    }
+
+    function convertWinToDep() {
+      if (winCoins <= 0) return alert("Winning Coins 0 hain.");
+      depCoins += winCoins; winCoins = 0;
+      localStorage.setItem("ag_dep", String(depCoins)); localStorage.setItem("ag_win", "0"); syncUI();
+    }
+
+    function shareCoins() { alert("Share Coins ready — real transfer ke liye backend sync chahiye."); }
+    function renderTx() { txList.innerHTML = txs.length ? txs.map(x => `<div class="line-item"><div><b>${x.t}</b><div class="lbl">${x.ref} · ${x.d}</div></div><span class="gold">${x.a}</span></div>`).join("") : `<div class="lbl">No transactions yet</div>`; }
+    function renderRanking() { rankList.innerHTML = `<div class="line-item"><b>#1 ${signedIn && ign ? ign : "No Player"}</b><span class="gold">${rankMode === "wk" ? wkCoins : 0} Rs</span></div>`; }
+
+    function signIn() {
+      ign = inIgn.value.trim(); uid = inUid.value.trim(); email = inEmail.value.trim(); pass = inPass.value.trim();
+      if (!ign || !uid) return alert("IGN aur UID zaroori hain.");
+      signedIn = true;
+      localStorage.setItem("ag_signed", "1"); localStorage.setItem("ag_ign", ign); localStorage.setItem("ag_uid", uid);
+      localStorage.setItem("ag_email", email); localStorage.setItem("ag_pass", pass);
+      syncUI(); openTab("profile");
+    }
+
+    function signOut() { signedIn = false; localStorage.setItem("ag_signed", "0"); syncUI(); openTab("auth"); }
+    function openWhatsApp() { window.open(`https://wa.me/923083489522?text=${encodeURIComponent(`Support, IGN: ${ign || "-"}, UID: ${uid || "-"}`)}`, "_blank"); }
+
+    syncUI(); renderModes(); renderMatches();
+  </script>
+</body>
+</html>
